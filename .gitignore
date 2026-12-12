@@ -1,2 +1,7 @@
 graphify-out/
 .DS_Store
+bin/
+obj/
+*.db
+*.db-shm
+*.db-wal
