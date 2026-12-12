@@ -22,6 +22,11 @@ describe('GameCard', () => {
     expect(page.querySelector('.hits')!.textContent).toBe('4');
   });
 
+  it('shows the share of time left as a bar', async () => {
+    const { page } = await setup(15_000);
+    expect(page.querySelector<HTMLElement>('.progress-fill')!.style.width).toBe('25%');
+  });
+
   it('says when time is up', async () => {
     const { page } = await setup(0);
     expect(page.textContent).toContain('Time up!');

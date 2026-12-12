@@ -1,9 +1,16 @@
 @if (connection.offline()) {
   <p class="error" role="alert">Not connected to the server. Reload the page.</p>
 }
-<mat-card appearance="outlined">
-  <mat-card-content>
-    <app-hit-count [hits]="hits()" />
-    <button matButton="filled" type="button" (click)="reset()">Reset counter</button>
-  </mat-card-content>
-</mat-card>
+
+<header class="app-card app-hero">
+  <div class="app-hero-content">
+    <span class="app-eyebrow">Debug</span>
+    <h1>Hit sensor</h1>
+    <p class="page-subtitle">Counts the hits received from the cups while this page is open.</p>
+  </div>
+</header>
+
+<section class="app-card counter">
+  <app-hit-count [hits]="hits()" />
+  <button matButton="filled" type="button" (click)="reset()">Reset counter</button>
+</section>

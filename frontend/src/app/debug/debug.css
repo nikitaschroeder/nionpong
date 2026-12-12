@@ -1,0 +1,9 @@
+.counter {
+  padding: calc(var(--app-space) * 10);
+  text-align: center;
+}
+
+app-hit-count {
+  display: block;
+  margin-bottom: calc(var(--app-space) * 6);
+}

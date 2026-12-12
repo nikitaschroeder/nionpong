@@ -40,6 +40,9 @@ describe('Players', () => {
     await settle();
     expect(input.value).toBe('');
     expect(page.querySelector('[role=status]')!.textContent).toBe('Saved.');
-    expect(page.querySelector<HTMLInputElement>('li input')!.value).toBe('Ann');
+    page.querySelector<HTMLButtonElement>('button[aria-label="Edit Ann"]')!.click();
+    await settle();
+    const rename = page.querySelector<HTMLInputElement>('li[app-player-card] input')!;
+    expect(rename.value).toBe('Ann');
   });
 });

@@ -1,38 +1,82 @@
-// Include theming for Angular Material with `mat.theme()`.
-// This Sass mixin will define CSS variables that are used for styling Angular Material
-// components according to the Material 3 design spec.
-// Learn more about theming and how to use it for your application's
-// custom components at https://material.angular.dev/guide/theming
+// The "Ocean" theme: white and indigo (#4B61D1) with a coral accent (#FF6B4A).
 @use '@angular/material' as mat;
+@use './theme-colors';
+
+@each $weight in (400, 500, 600, 700) {
+  @font-face {
+    font-family: 'Poppins';
+    font-style: normal;
+    font-weight: $weight;
+    font-display: swap;
+    src: url('/fonts/poppins-#{$weight}.woff2') format('woff2');
+  }
+}
 
 html {
   height: 100%;
+  color-scheme: light;
   @include mat.theme(
     (
       color: (
-        primary: mat.$azure-palette,
-        tertiary: mat.$blue-palette,
+        primary: theme-colors.$primary-palette,
+        tertiary: theme-colors.$tertiary-palette,
       ),
-      typography: Roboto,
+      typography: (
+        'Poppins',
+        sans-serif,
+      ),
       density: 0,
     )
   );
+
+  --mat-sys-primary: #4b61d1;
+  --mat-sys-on-primary: #ffffff;
+  --mat-sys-primary-container: #dde1f8;
+  --mat-sys-on-primary-container: #0e1a5c;
+  --mat-sys-secondary: #4b61d1;
+  --mat-sys-on-secondary: #ffffff;
+  --mat-sys-secondary-container: #e8ebfa;
+  --mat-sys-on-secondary-container: #0e1a5c;
+  --mat-sys-tertiary: #ff6b4a;
+  --mat-sys-on-tertiary: #3a0d02;
+  --mat-sys-tertiary-container: #ffdcd3;
+  --mat-sys-on-tertiary-container: #5c1604;
+  --mat-sys-surface: #ffffff;
+  --mat-sys-background: #ffffff;
+  --mat-sys-on-background: #141a3d;
+  --mat-sys-surface-variant: #e8ebfa;
+  --mat-sys-surface-tint: #4b61d1;
+  --mat-sys-inverse-surface: #141a3d;
+  --mat-sys-inverse-on-surface: #ffffff;
+  --mat-sys-inverse-primary: #b8c2f5;
+  --mat-sys-surface-container-lowest: #ffffff;
+  --mat-sys-surface-container-low: #ffffff;
+  --mat-sys-surface-container: #ffffff;
+  --mat-sys-surface-container-high: #f1f3fc;
+  --mat-sys-surface-container-highest: #e8ebfa;
+  --mat-sys-on-surface: #141a3d;
+  --mat-sys-on-surface-variant: #5a6290;
+  --mat-sys-outline: rgba(75, 97, 209, 0.45);
+  --mat-sys-outline-variant: rgba(75, 97, 209, 0.2);
+  --mat-sys-error: #d32f2f;
+  --mat-sys-on-error: #ffffff;
+  --mat-sys-error-container: #fde4e4;
+  --mat-sys-on-error-container: #7a1a1a;
+
+  --mat-sys-corner-extra-small: 8px;
+  --mat-sys-corner-small: 12px;
+  --mat-sys-corner-medium: 16px;
+  --mat-sys-corner-large: 20px;
+  --mat-sys-corner-extra-large: 24px;
+  --mat-sys-corner-full: 9999px;
+
+  // Filled buttons are already solid primary pills with these tokens.
+  --mat-button-filled-label-text-weight: 600;
 }
 
 body {
-  // Default the application to a light color theme. This can be changed to
-  // `dark` to enable the dark color theme, or to `light dark` to defer to the
-  // user's system settings.
-  color-scheme: light;
-
-  // Set a default background, font and text colors for the application using
-  // Angular Material's system-level CSS variables. Learn more about these
-  // variables at https://material.angular.dev/guide/system-variables
-  background-color: var(--mat-sys-surface);
+  min-height: 100%;
+  background-color: #f1f4fe;
   color: var(--mat-sys-on-surface);
   font: var(--mat-sys-body-medium);
-
-  // Reset the user agent margin.
-  margin: 0;
-  height: 100%;
 }

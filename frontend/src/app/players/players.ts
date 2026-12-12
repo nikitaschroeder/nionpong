@@ -1,16 +1,16 @@
 import { Component, inject, signal } from '@angular/core';
-import { MatCardModule } from '@angular/material/card';
-import { MatDivider } from '@angular/material/divider';
+import { MatIcon } from '@angular/material/icon';
 import { NewPlayerForm } from './new-player-form/new-player-form';
+import { PlayerCard } from './player-card/player-card';
 import { PlayerRoster } from './player-roster';
-import { PlayerRow } from './player-row/player-row';
 
 @Component({
   selector: 'app-players',
-  imports: [MatCardModule, MatDivider, NewPlayerForm, PlayerRow],
+  imports: [MatIcon, NewPlayerForm, PlayerCard],
   providers: [PlayerRoster],
   templateUrl: './players.html',
   styleUrl: './players.css',
+  host: { class: 'page-container' },
 })
 export class Players {
   protected readonly roster = inject(PlayerRoster);

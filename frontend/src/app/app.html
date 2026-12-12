@@ -1,33 +1,5 @@
-<mat-toolbar>nionpong</mat-toolbar>
-<nav mat-tab-nav-bar mat-align-tabs="center" [tabPanel]="panel">
-  <a
-    mat-tab-link
-    routerLink="/"
-    routerLinkActive
-    #home="routerLinkActive"
-    [routerLinkActiveOptions]="{ exact: true }"
-    [active]="home.isActive"
-    >Home</a
-  >
-  <a
-    mat-tab-link
-    routerLink="/players"
-    routerLinkActive
-    #players="routerLinkActive"
-    [active]="players.isActive"
-    >Players</a
-  >
-  <a
-    mat-tab-link
-    routerLink="/debug"
-    routerLinkActive
-    #debug="routerLinkActive"
-    [active]="debug.isActive"
-    >Debug</a
-  >
-</nav>
-<mat-tab-nav-panel #panel>
-  <main>
-    <router-outlet />
-  </main>
-</mat-tab-nav-panel>
+<app-navbar />
+<main>
+  <router-outlet />
+</main>
+<app-footer />

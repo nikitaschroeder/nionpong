@@ -1,5 +1,16 @@
 .hits {
-  font-size: 8rem;
+  display: block;
+  width: fit-content;
+  min-width: 11rem;
+  margin: 0 auto;
+  padding: 0 calc(var(--app-space) * 10);
+  border: 1px solid var(--mat-sys-outline-variant);
+  border-radius: var(--mat-sys-corner-extra-large);
+  background: var(--mat-sys-surface-container);
+  box-shadow: 0 12px 24px rgba(20, 26, 61, 0.12);
+  font-size: clamp(4rem, 12vh, 8rem);
+  font-weight: 700;
   line-height: 1.2;
-  margin: 0 0 1rem;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
 }

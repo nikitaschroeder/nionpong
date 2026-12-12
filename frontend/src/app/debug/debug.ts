@@ -1,17 +1,17 @@
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { MatButton } from '@angular/material/button';
-import { MatCardModule } from '@angular/material/card';
 import { scan } from 'rxjs';
 import { HitCount } from '../shared/hit-count/hit-count';
 import { HitsConnection } from '../shared/hits-connection';
 
 @Component({
   selector: 'app-debug',
-  imports: [HitCount, MatButton, MatCardModule],
+  imports: [HitCount, MatButton],
   providers: [HitsConnection],
   templateUrl: './debug.html',
   styleUrl: './debug.css',
+  host: { class: 'page-container' },
 })
 export class Debug {
   protected readonly connection = inject(HitsConnection);

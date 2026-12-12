@@ -15,6 +15,7 @@ import { NewGameForm } from './new-game-form/new-game-form';
   providers: [HitsConnection, CurrentGame, Lobby],
   templateUrl: './home.html',
   styleUrl: './home.css',
+  host: { class: 'page-container' },
 })
 export class Home {
   protected readonly current = inject(CurrentGame);

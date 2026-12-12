@@ -1,27 +1,32 @@
-<mat-card appearance="outlined">
-  <mat-card-header>
-    <mat-card-title>1-minute leaderboard</mat-card-title>
-  </mat-card-header>
-  <mat-card-content>
-    @if (entries().length) {
-      <table mat-table [dataSource]="entries()">
-        <ng-container matColumnDef="rank">
-          <th mat-header-cell *matHeaderCellDef>#</th>
-          <td mat-cell *matCellDef="let e; let i = index">{{ i + 1 }}</td>
-        </ng-container>
-        <ng-container matColumnDef="player">
-          <th mat-header-cell *matHeaderCellDef>Player</th>
-          <td mat-cell *matCellDef="let e">{{ e.playerName }}</td>
-        </ng-container>
-        <ng-container matColumnDef="hits">
-          <th mat-header-cell *matHeaderCellDef>Hits</th>
-          <td mat-cell *matCellDef="let e">{{ e.hits }}</td>
-        </ng-container>
-        <tr mat-header-row *matHeaderRowDef="columns"></tr>
-        <tr mat-row *matRowDef="let row; columns: columns"></tr>
-      </table>
-    } @else {
-      <p>No results yet.</p>
-    }
-  </mat-card-content>
-</mat-card>
+<h2><span aria-hidden="true">🏆</span> 1-minute leaderboard</h2>
+<div class="surface-card standings-card">
+  @if (entries().length) {
+    <table class="standings">
+      <thead>
+        <tr>
+          <th class="label-micro standing-rank-cell" scope="col">#</th>
+          <th class="label-micro" scope="col">Player</th>
+          <th class="label-micro standing-hits-cell" scope="col">Hits</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries(); track entry.playerId; let i = $index) {
+          <tr [class.standing-leader]="i === 0">
+            <td>
+              <span class="standing-rank numeric-tabular">{{ i + 1 }}</span>
+            </td>
+            <td>
+              <span class="standing-player">
+                <app-player-avatar size="xs" [name]="entry.playerName" />
+                <span class="standing-name">{{ entry.playerName }}</span>
+              </span>
+            </td>
+            <td class="standing-hits standing-hits-cell numeric-tabular">{{ entry.hits }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>No results yet.</p>
+  }
+</div>

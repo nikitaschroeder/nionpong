@@ -1,0 +1,34 @@
+<nav class="navbar">
+  <a routerLink="/" class="navbar-title">
+    <span class="logo-tile" aria-hidden="true">🏓</span>
+    <span>nionpong</span>
+  </a>
+
+  <div class="navbar-links">
+    <a
+      matButton
+      class="nav-link"
+      routerLink="/"
+      routerLinkActive="nav-link-active"
+      ariaCurrentWhenActive="page"
+      [routerLinkActiveOptions]="{ exact: true }"
+      >Home</a
+    >
+    <a
+      matButton
+      class="nav-link"
+      routerLink="/players"
+      routerLinkActive="nav-link-active"
+      ariaCurrentWhenActive="page"
+      >Players</a
+    >
+    <a
+      matButton
+      class="nav-link"
+      routerLink="/debug"
+      routerLinkActive="nav-link-active"
+      ariaCurrentWhenActive="page"
+      >Debug</a
+    >
+  </div>
+</nav>

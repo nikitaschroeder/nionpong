@@ -1,6 +1,6 @@
+:host {
+  display: block;
+}
 main {
-  max-width: 30rem;
-  margin: 0 auto;
-  padding: 1rem;
-  text-align: center;
+  padding: calc(var(--app-space) * 10) calc(var(--app-space) * 6);
 }

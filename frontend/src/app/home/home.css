@@ -1,0 +1,29 @@
+/* The words before the gradient one stay dark, as in the design. */
+h1 {
+  color: var(--mat-sys-on-surface);
+}
+
+.layout,
+.column {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--app-space) * 10);
+  min-width: 0;
+}
+
+/* Tighter, so that a running game fits a 1600x900 screen. */
+.layout:not(.idle) .column {
+  gap: calc(var(--app-space) * 5);
+}
+
+.layout.idle {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  align-items: start;
+}
+
+@media (max-width: 1100px) {
+  .layout.idle {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

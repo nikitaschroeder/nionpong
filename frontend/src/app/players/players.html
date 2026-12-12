@@ -1,18 +1,29 @@
-<mat-card appearance="outlined">
-  <mat-card-header>
-    <mat-card-title><h1>Players</h1></mat-card-title>
-  </mat-card-header>
-  <mat-card-content>
-    <p role="status">{{ roster.message() }}</p>
+<header class="app-card app-hero">
+  <div class="app-hero-content">
+    <span class="app-eyebrow"
+      ><mat-icon svgIcon="groups" aria-hidden="true" />Player directory</span
+    >
+    <h1>Players</h1>
+    <p class="page-subtitle">Add players for the next game and keep their names up to date.</p>
+  </div>
+</header>
 
+<div class="toolbar">
+  <p class="count">
+    <span class="dot" aria-hidden="true"></span>
+    {{ roster.players().length }}
+    {{ roster.players().length === 1 ? 'player' : 'players' }} registered
+  </p>
+  <p role="status">{{ roster.message() }}</p>
+</div>
+
+<ul class="grid">
+  @for (p of roster.players(); track p.id) {
+    <li app-player-card [player]="p" (renamed)="roster.rename(p.id, $event)"></li>
+  }
+  <li class="new-player">
+    <span class="plus" aria-hidden="true"><mat-icon svgIcon="add" /></span>
+    <h2>New player</h2>
     <app-new-player-form [(name)]="newName" (added)="add($event)" />
-
-    <mat-divider />
-
-    <ul>
-      @for (p of roster.players(); track p.id) {
-        <li app-player-row [player]="p" (renamed)="roster.rename(p.id, $event)"></li>
-      }
-    </ul>
-  </mat-card-content>
-</mat-card>
+  </li>
+</ul>

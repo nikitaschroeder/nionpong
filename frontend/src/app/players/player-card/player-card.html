@@ -1,0 +1,28 @@
+<button
+  #editButton
+  matIconButton
+  class="edit"
+  type="button"
+  [attr.aria-label]="'Edit ' + player().name"
+  [attr.aria-expanded]="editing()"
+  (click)="editing.set(!editing())"
+>
+  <mat-icon svgIcon="edit" aria-hidden="true" />
+</button>
+<app-player-avatar size="xl" [name]="player().name" />
+<h2>{{ player().name }}</h2>
+@if (editing()) {
+  <form #form (submit)="$event.preventDefault(); rename(name.value)">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <input
+        matInput
+        #name
+        [value]="player().name"
+        [attr.aria-label]="'Name of ' + player().name"
+        required
+        maxlength="50"
+      />
+    </mat-form-field>
+    <button matButton="outlined" type="submit">Rename</button>
+  </form>
+}

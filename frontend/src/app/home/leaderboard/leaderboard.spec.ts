@@ -15,11 +15,14 @@ describe('Leaderboard', () => {
       { playerId: 2, playerName: 'Bob', hits: 9 },
       { playerId: 1, playerName: 'Ann', hits: 3 },
     ]);
-    const rows = [...page.querySelectorAll('tr[mat-row]')];
-    expect(rows.map((r) => [...r.querySelectorAll('td')].map((c) => c.textContent))).toEqual([
+    const rows = [...page.querySelectorAll('tbody tr')];
+    const cells = '.standing-rank, .standing-name, .standing-hits';
+    expect(rows.map((r) => [...r.querySelectorAll(cells)].map((c) => c.textContent))).toEqual([
       ['1', 'Bob', '9'],
       ['2', 'Ann', '3'],
     ]);
+    const headers = [...page.querySelectorAll('th')].map((th) => th.textContent);
+    expect(headers).toEqual(['#', 'Player', 'Hits']);
   });
 
   it('says when there are no results', async () => {

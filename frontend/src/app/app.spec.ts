@@ -9,6 +9,6 @@ describe('App', () => {
     await fixture.whenStable();
 
     const links = (fixture.nativeElement as HTMLElement).querySelectorAll('nav a');
-    expect([...links].map((a) => a.getAttribute('href'))).toEqual(['/', '/players', '/debug']);
+    expect([...links].map((a) => a.getAttribute('href'))).toEqual(['/', '/', '/players', '/debug']);
   });
 });

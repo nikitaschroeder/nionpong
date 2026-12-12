@@ -1,0 +1,23 @@
+.player-avatar {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: var(--player-avatar-size, 2.75rem);
+  height: var(--player-avatar-size, 2.75rem);
+  border-radius: 50%;
+  box-shadow: var(--app-card-shadow);
+  font: var(--player-avatar-font, var(--mat-sys-title-medium));
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+:host([data-size='xs']) {
+  --player-avatar-size: 1.75rem;
+  --player-avatar-font: var(--mat-sys-label-small);
+}
+
+:host([data-size='xl']) {
+  --player-avatar-size: 6rem;
+  --player-avatar-font: var(--mat-sys-headline-medium);
+}

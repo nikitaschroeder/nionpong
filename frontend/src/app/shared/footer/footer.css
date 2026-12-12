@@ -1,0 +1,11 @@
+:host {
+  display: block;
+}
+
+footer {
+  padding: calc(var(--app-space) * 6) calc(var(--app-space) * 6);
+  border-top: 1px solid var(--mat-sys-outline-variant);
+  color: var(--mat-sys-on-surface-variant);
+  font: var(--mat-sys-body-small);
+  text-align: center;
+}
