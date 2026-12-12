@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using NionPong.Api;
+using NionPong.Api.Mqtt;
 
 var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddDbContext<AppDbContext>(o =>
@@ -7,6 +8,12 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
+
+if (builder.Configuration.GetValue<bool>("Mqtt:Enabled"))
+{
+    builder.Services.Configure<MqttOptions>(builder.Configuration.GetSection("Mqtt"));
+    builder.Services.AddHostedService<MqttHitListener>();
+}
 
 var app = builder.Build();
 app.UseCors();
