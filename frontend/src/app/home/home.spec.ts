@@ -118,6 +118,19 @@ describe('Home cups', () => {
     expect(lit()).toEqual(['5']);
   });
 
+  it('keeps the same pyramid below the page when a game starts', async () => {
+    const { page, hit, settle } = setup(null);
+    const pyramid = page.lastElementChild!;
+    expect(pyramid.tagName).toBe('APP-CUP-PYRAMID');
+
+    // A hit refetches the current game.
+    hit(1);
+    current().flush(running);
+    await settle();
+    expect(page.querySelector('app-game-card')).not.toBeNull();
+    expect(page.lastElementChild).toBe(pyramid);
+  });
+
   it.each([
     ['while idle', null],
     ['during a game', running],

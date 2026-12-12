@@ -12,11 +12,8 @@
   </header>
 }
 
-<!-- The pyramid keeps its place in every state, so a game starting does not replay the glow. -->
 <div class="layout" [class.idle]="current.game() === null">
   <div class="column">
-    <app-cup-pyramid [cupHits]="cupHits()" />
-
     @if (current.game(); as g) {
       <app-game-card
         [game]="g"
@@ -40,3 +37,6 @@
     <app-leaderboard [entries]="lobby.leaderboard()" />
   }
 </div>
+
+<!-- Outside every @if, so a game starting does not replay the glow. -->
+<app-cup-pyramid [cupHits]="cupHits()" />

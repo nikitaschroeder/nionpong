@@ -1,24 +1,26 @@
+/* Three rows and two gaps: 50vh tall, unless the screen is too narrow for that. */
 :host {
-  display: block;
-}
-.pyramid {
-  padding: 0.5rem;
+  --cup: min(16vh, 29vw);
+  --gap: min(1vh, 2vw);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap);
 }
 .cup-row {
   display: flex;
   justify-content: center;
-  gap: 0.75rem;
-  margin: 0.25rem 0;
+  gap: var(--gap);
 }
 .cup {
   display: grid;
+  flex-shrink: 0;
   place-items: center;
-  width: min(4rem, 6.5vh);
-  height: min(4rem, 6.5vh);
-  border: 3px solid var(--mat-sys-outline-variant);
+  width: var(--cup);
+  height: var(--cup);
+  border: calc(var(--cup) * 0.047) solid var(--mat-sys-outline-variant);
   border-radius: 50%;
   color: var(--mat-sys-on-surface-variant);
-  font-size: 1.5rem;
+  font-size: calc(var(--cup) * 0.375);
 }
 .cup.hit {
   animation: glow 1.5s ease-out;
@@ -29,7 +31,7 @@
     border-color: var(--mat-sys-tertiary);
     color: var(--mat-sys-on-tertiary);
     box-shadow:
-      0 0 0.5rem var(--mat-sys-tertiary),
-      0 0 2rem var(--mat-sys-tertiary);
+      0 0 calc(var(--cup) * 0.125) var(--mat-sys-tertiary),
+      0 0 calc(var(--cup) * 0.5) var(--mat-sys-tertiary);
   }
 }

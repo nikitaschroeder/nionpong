@@ -1,3 +1,13 @@
+/* Fills the page, so the pyramid reaches the bottom: the negative margin takes back main's padding. */
+:host {
+  flex: 1 0 auto;
+  margin-bottom: calc(var(--app-space) * -10);
+}
+
+app-cup-pyramid {
+  margin-top: auto;
+}
+
 /* The words before the gradient one stay dark, as in the design. */
 h1 {
   color: var(--mat-sys-on-surface);
@@ -9,11 +19,6 @@ h1 {
   flex-direction: column;
   gap: calc(var(--app-space) * 10);
   min-width: 0;
-}
-
-/* Tighter, so that a running game fits a 1600x900 screen. */
-.layout:not(.idle) .column {
-  gap: calc(var(--app-space) * 5);
 }
 
 .layout.idle {

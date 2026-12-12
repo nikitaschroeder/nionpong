@@ -11,6 +11,12 @@
   text-align: center;
 }
 
+/* Stacked card: the wrappers only group on wide screens. */
+.head,
+.actions {
+  display: contents;
+}
+
 .chip {
   display: inline-flex;
   align-items: center;
@@ -23,6 +29,11 @@
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
+  white-space: nowrap;
+}
+
+.actions button {
+  flex-shrink: 0;
 }
 
 .dot {
@@ -65,4 +76,47 @@ app-hit-count {
 
 .hint {
   color: var(--mat-sys-on-surface-variant);
+}
+
+/* A low card on wide screens, to leave room for the cup pyramid. */
+@media (min-width: 900px) {
+  .game {
+    display: grid;
+    grid-template-areas:
+      'head clock hits'
+      'actions clock hits'
+      'progress progress progress';
+    grid-template-columns: 1fr auto auto;
+    column-gap: calc(var(--app-space) * 10);
+    text-align: start;
+  }
+
+  .head,
+  .actions {
+    display: flex;
+    align-items: center;
+    gap: calc(var(--app-space) * 4);
+  }
+
+  .head {
+    grid-area: head;
+  }
+
+  .actions {
+    grid-area: actions;
+  }
+
+  .clock,
+  .time-up {
+    grid-area: clock;
+  }
+
+  .progress {
+    grid-area: progress;
+  }
+
+  app-hit-count {
+    grid-area: hits;
+    align-self: center;
+  }
 }

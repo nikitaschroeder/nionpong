@@ -1,15 +1,17 @@
 <div class="game app-card">
-  @if (!timeUp()) {
-    <p class="chip"><span class="dot" aria-hidden="true"></span>Game running</p>
-  }
+  <div class="head">
+    @if (!timeUp()) {
+      <p class="chip"><span class="dot" aria-hidden="true"></span>Game running</p>
+    }
 
-  <div class="player">
-    <app-player-avatar [name]="game().playerName" />
-    <h2>{{ game().playerName }}</h2>
+    <div class="player">
+      <app-player-avatar [name]="game().playerName" />
+      <h2>{{ game().playerName }}</h2>
+    </div>
   </div>
 
   @if (timeUp()) {
-    <p class="chip">Time up!</p>
+    <p class="chip time-up">Time up!</p>
   } @else {
     <p class="clock numeric-tabular" role="timer">{{ clock() }}</p>
   }
@@ -22,13 +24,15 @@
 
   <app-hit-count [hits]="game().hits" />
 
-  <button matButton="filled" type="button" [disabled]="busy()" (click)="ended.emit()">
-    @if (timeUp()) {
-      <mat-icon svgIcon="check" aria-hidden="true" />
-    }
-    End game
-  </button>
-  <p class="hint">
-    {{ timeUp() ? 'End game saves the result.' : 'Ending before time is up discards the game.' }}
-  </p>
+  <div class="actions">
+    <button matButton="filled" type="button" [disabled]="busy()" (click)="ended.emit()">
+      @if (timeUp()) {
+        <mat-icon svgIcon="check" aria-hidden="true" />
+      }
+      End game
+    </button>
+    <p class="hint">
+      {{ timeUp() ? 'End game saves the result.' : 'Ending before time is up discards the game.' }}
+    </p>
+  </div>
 </div>
