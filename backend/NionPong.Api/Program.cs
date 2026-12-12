@@ -53,6 +53,7 @@ app.MapPost("/api/hits", async (CreateHitRequest? req, AppDbContext db, IHubCont
 });
 
 app.MapHub<HitsHub>("/hubs/hits");
+app.MapGameEndpoints();
 
 app.MapGet("/api/hits", async (AppDbContext db) =>
     await db.Hits.OrderByDescending(h => h.Id).Take(100).ToListAsync());

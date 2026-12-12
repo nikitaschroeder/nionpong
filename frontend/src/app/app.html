@@ -1,4 +1,7 @@
-@if (cupId() !== null) {
-  <div>hit!</div>
-  <div>{{ cupId() }}</div>
-}
+<nav>
+  <a routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Home</a>
+  <a routerLink="/players" routerLinkActive="active">Players</a>
+</nav>
+<main>
+  <router-outlet />
+</main>
