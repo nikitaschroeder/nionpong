@@ -8,4 +8,7 @@ public class MqttOptions
     public string Username { get; set; } = "";
     public string Password { get; set; } = "";
     public string Topic { get; set; } = "/hit/+";
+
+    public string[] MissingKeys() => new[] { (nameof(Host), Host), (nameof(Username), Username), (nameof(Password), Password) }
+        .Where(k => string.IsNullOrWhiteSpace(k.Item2)).Select(k => k.Item1).ToArray();
 }

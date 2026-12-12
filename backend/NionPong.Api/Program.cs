@@ -9,13 +9,22 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
 
+string[] mqttMissing = [];
 if (builder.Configuration.GetValue<bool>("Mqtt:Enabled"))
 {
-    builder.Services.Configure<MqttOptions>(builder.Configuration.GetSection("Mqtt"));
-    builder.Services.AddHostedService<MqttHitListener>();
+    var mqtt = builder.Configuration.GetSection("Mqtt").Get<MqttOptions>()!;
+    mqttMissing = mqtt.MissingKeys();
+    if (mqttMissing.Length == 0)
+    {
+        builder.Services.Configure<MqttOptions>(builder.Configuration.GetSection("Mqtt"));
+        builder.Services.AddHostedService<MqttHitListener>();
+    }
 }
 
 var app = builder.Build();
+if (mqttMissing.Length > 0)
+    app.Logger.LogError("MQTT listener not started: missing config key(s) {Keys}. Run scripts/setup-mqtt.sh.",
+        string.Join(", ", mqttMissing.Select(k => "Mqtt:" + k)));
 app.UseCors();
 
 using (var scope = app.Services.CreateScope())
