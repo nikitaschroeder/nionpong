@@ -1,5 +1,7 @@
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.SignalR;
 using NionPong.Api;
+using NionPong.Api.Hubs;
 using NionPong.Api.Mqtt;
 
 var builder = WebApplication.CreateBuilder(args);
@@ -14,7 +16,8 @@ builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=nionpong.db"));
 
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
-    p.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod()));
+    p.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
+builder.Services.AddSignalR();
 
 string[] mqttMissing = [];
 if (builder.Configuration.GetValue<bool>("Mqtt:Enabled"))
@@ -37,7 +40,7 @@ app.UseCors();
 using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
 
-app.MapPost("/api/hits", async (CreateHitRequest? req, AppDbContext db) =>
+app.MapPost("/api/hits", async (CreateHitRequest? req, AppDbContext db, IHubContext<HitsHub> hub) =>
 {
     if (req is null || !HitValidation.IsValidCupId(req.CupId))
         return Results.BadRequest(new { error = $"cupId must be between {HitValidation.MinCupId} and {HitValidation.MaxCupId}." });
@@ -45,8 +48,11 @@ app.MapPost("/api/hits", async (CreateHitRequest? req, AppDbContext db) =>
     var hit = new HitEvent { CupId = req.CupId!.Value, ReceivedAt = DateTime.UtcNow };
     db.Hits.Add(hit);
     await db.SaveChangesAsync();
+    await hub.Clients.All.SendAsync("HitReceived", new { cupId = hit.CupId, receivedAt = hit.ReceivedAt });
     return Results.Created($"/api/hits/{hit.Id}", hit);
 });
+
+app.MapHub<HitsHub>("/hubs/hits");
 
 app.MapGet("/api/hits", async (AppDbContext db) =>
     await db.Hits.OrderByDescending(h => h.Id).Take(100).ToListAsync());

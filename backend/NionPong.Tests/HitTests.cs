@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SignalR.Client;
 using NionPong.Api;
 
 namespace NionPong.Tests;
@@ -73,5 +75,25 @@ public class HitEndpointTests : IDisposable
         var res = await _factory.CreateClient().SendAsync(req);
 
         Assert.Equal("http://localhost:4200", res.Headers.GetValues("Access-Control-Allow-Origin").Single());
+    }
+
+    [Fact]
+    public async Task Post_broadcasts_HitReceived_to_signalr_clients()
+    {
+        var received = new TaskCompletionSource<int>();
+        var conn = new HubConnectionBuilder()
+            .WithUrl("http://localhost/hubs/hits", o =>
+            {
+                o.Transports = HttpTransportType.LongPolling;
+                o.HttpMessageHandlerFactory = _ => _factory.Server.CreateHandler();
+            })
+            .Build();
+        conn.On<System.Text.Json.JsonElement>("HitReceived", h => received.TrySetResult(h.GetProperty("cupId").GetInt32()));
+        await conn.StartAsync();
+
+        await _factory.CreateClient().PostAsJsonAsync("/api/hits", new { cupId = 7 });
+
+        Assert.Equal(7, await received.Task.WaitAsync(TimeSpan.FromSeconds(5)));
+        await conn.DisposeAsync();
     }
 }

@@ -1,10 +1,12 @@
 using MQTTnet.Formatter;
 using Microsoft.Extensions.Options;
 using MQTTnet;
+using Microsoft.AspNetCore.SignalR;
+using NionPong.Api.Hubs;
 
 namespace NionPong.Api.Mqtt;
 
-public class MqttHitListener(IOptions<MqttOptions> options, IServiceScopeFactory scopes, ILogger<MqttHitListener> log)
+public class MqttHitListener(IOptions<MqttOptions> options, IServiceScopeFactory scopes, IHubContext<HitsHub> hub, ILogger<MqttHitListener> log)
     : BackgroundService
 {
     private static readonly TimeSpan RetryDelay = TimeSpan.FromSeconds(5);
@@ -64,8 +66,10 @@ public class MqttHitListener(IOptions<MqttOptions> options, IServiceScopeFactory
         {
             using var scope = scopes.CreateScope();
             var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
-            db.Hits.Add(new HitEvent { CupId = cupId, ReceivedAt = DateTime.UtcNow });
+            var hit = new HitEvent { CupId = cupId, ReceivedAt = DateTime.UtcNow };
+            db.Hits.Add(hit);
             await db.SaveChangesAsync(ct);
+            await hub.Clients.All.SendAsync("HitReceived", new { cupId = hit.CupId, receivedAt = hit.ReceivedAt }, ct);
         }
         catch (Exception ex) when (ex is not OperationCanceledException)
         {
