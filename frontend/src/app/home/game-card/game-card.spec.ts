@@ -1,0 +1,41 @@
+import { TestBed } from '@angular/core/testing';
+import { vi } from 'vitest';
+import { GameCard } from './game-card';
+
+describe('GameCard', () => {
+  async function setup(remainingMs: number) {
+    const fixture = TestBed.createComponent(GameCard);
+    const game = { id: 7, playerName: 'Bob', minutes: 1, remainingMs, hits: 4 };
+    fixture.componentRef.setInput('game', game);
+    fixture.componentRef.setInput('remainingMs', remainingMs);
+    fixture.componentRef.setInput('timeUp', remainingMs === 0);
+    fixture.componentRef.setInput('busy', false);
+    const page = fixture.nativeElement as HTMLElement;
+    await fixture.whenStable();
+    return { fixture, page };
+  }
+
+  it('shows the player, the clock rounded up and the hits', async () => {
+    const { page } = await setup(59_500);
+    expect(page.textContent).toContain('Bob');
+    expect(page.querySelector('.clock')!.textContent).toBe('1:00');
+    expect(page.querySelector('.hits')!.textContent).toBe('4');
+  });
+
+  it('says when time is up', async () => {
+    const { page } = await setup(0);
+    expect(page.textContent).toContain('Time up!');
+    expect(page.textContent).toContain('End game saves the result.');
+  });
+
+  it('reports End game and blocks it while busy', async () => {
+    const { fixture, page } = await setup(59_500);
+    const ended = vi.spyOn(fixture.componentInstance.ended, 'emit');
+    page.querySelector('button')!.click();
+    expect(ended).toHaveBeenCalledTimes(1);
+
+    fixture.componentRef.setInput('busy', true);
+    await fixture.whenStable();
+    expect(page.querySelector('button')!.disabled).toBe(true);
+  });
+});

@@ -1,0 +1,24 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>New game</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <form (ngSubmit)="started.emit()">
+      <mat-form-field>
+        <mat-label>Player</mat-label>
+        <mat-select name="player" [(ngModel)]="playerId">
+          @for (p of players(); track p.id) {
+            <mat-option [value]="p.id">{{ p.name }}</mat-option>
+          }
+        </mat-select>
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Minutes (testing)</mat-label>
+        <input matInput name="minutes" type="number" min="1" step="1" [(ngModel)]="minutes" />
+      </mat-form-field>
+      <button matButton="filled" type="submit" [disabled]="busy() || !canStart()">
+        Start game
+      </button>
+    </form>
+  </mat-card-content>
+</mat-card>

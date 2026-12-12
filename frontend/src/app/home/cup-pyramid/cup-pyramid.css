@@ -1,0 +1,35 @@
+.pyramid {
+  background: #111;
+  border-radius: 1rem;
+  padding: 1rem;
+  margin-bottom: 1rem;
+}
+.cup-row {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+  margin: 0.5rem 0;
+}
+.cup {
+  display: grid;
+  place-items: center;
+  width: 4rem;
+  height: 4rem;
+  border: 3px solid #555;
+  border-radius: 50%;
+  color: #ccc;
+  font-size: 1.5rem;
+}
+.cup.hit {
+  animation: glow 1.5s ease-out;
+}
+@keyframes glow {
+  from {
+    background: #39ff14;
+    border-color: #39ff14;
+    color: #111;
+    box-shadow:
+      0 0 0.5rem #39ff14,
+      0 0 2rem #39ff14;
+  }
+}

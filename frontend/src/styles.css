@@ -1,11 +1,21 @@
 /* You can add global styles to this file, and also import other style files */
-body { font-family: system-ui, sans-serif; max-width: 30rem; margin: 0 auto; padding: 1rem; text-align: center; }
-nav { display: flex; gap: 1rem; justify-content: center; }
-nav .active { font-weight: bold; }
-form { display: flex; flex-wrap: wrap; gap: 0.5rem; justify-content: center; margin: 0.5rem 0; }
-input, select, button { font: inherit; }
-input[type='number'] { width: 4rem; }
-ul, ol { padding: 0; list-style-position: inside; }
-ul { list-style: none; }
-.clock { font-size: 3rem; margin: 0; }
-.hits { font-size: 8rem; margin: 0; }
+mat-card {
+  margin-bottom: 1rem;
+}
+mat-card-header {
+  justify-content: center;
+}
+mat-card-content {
+  padding-top: 1rem;
+}
+form {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+  justify-content: center;
+  margin: 0.5rem 0;
+}
+.error {
+  color: var(--mat-sys-error);
+}

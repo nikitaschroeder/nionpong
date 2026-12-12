@@ -1,0 +1,14 @@
+<form (submit)="$event.preventDefault(); added.emit(name())">
+  <mat-form-field subscriptSizing="dynamic">
+    <mat-label>New player name</mat-label>
+    <input
+      matInput
+      #field
+      [value]="name()"
+      (input)="name.set(field.value)"
+      required
+      maxlength="50"
+    />
+  </mat-form-field>
+  <button matButton="filled" type="submit">Add player</button>
+</form>

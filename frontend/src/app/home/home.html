@@ -1,0 +1,24 @@
+@if (current.error()) {
+  <p class="error" role="alert">{{ current.error() }}</p>
+}
+
+<app-cup-pyramid [cupHits]="cupHits()" />
+
+@if (current.game(); as g) {
+  <app-game-card
+    [game]="g"
+    [remainingMs]="current.remainingMs()"
+    [timeUp]="current.timeUp()"
+    [busy]="current.busy()"
+    (ended)="current.end(g.id)"
+  />
+} @else if (current.game() === null) {
+  <app-new-game-form
+    [players]="lobby.players()"
+    [busy]="current.busy()"
+    [(playerId)]="playerId"
+    [(minutes)]="minutes"
+    (started)="current.start(playerId(), minutes())"
+  />
+  <app-leaderboard [entries]="lobby.leaderboard()" />
+}

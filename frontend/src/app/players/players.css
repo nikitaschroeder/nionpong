@@ -1,0 +1,8 @@
+mat-card-title h1 {
+  font: inherit;
+  margin: 0;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}

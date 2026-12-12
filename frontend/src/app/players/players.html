@@ -1,0 +1,18 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title><h1>Players</h1></mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    <p role="status">{{ roster.message() }}</p>
+
+    <app-new-player-form [(name)]="newName" (added)="add($event)" />
+
+    <mat-divider />
+
+    <ul>
+      @for (p of roster.players(); track p.id) {
+        <li app-player-row [player]="p" (renamed)="roster.rename(p.id, $event)"></li>
+      }
+    </ul>
+  </mat-card-content>
+</mat-card>

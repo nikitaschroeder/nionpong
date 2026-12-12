@@ -1,0 +1,27 @@
+<mat-card appearance="outlined">
+  <mat-card-header>
+    <mat-card-title>1-minute leaderboard</mat-card-title>
+  </mat-card-header>
+  <mat-card-content>
+    @if (entries().length) {
+      <table mat-table [dataSource]="entries()">
+        <ng-container matColumnDef="rank">
+          <th mat-header-cell *matHeaderCellDef>#</th>
+          <td mat-cell *matCellDef="let e; let i = index">{{ i + 1 }}</td>
+        </ng-container>
+        <ng-container matColumnDef="player">
+          <th mat-header-cell *matHeaderCellDef>Player</th>
+          <td mat-cell *matCellDef="let e">{{ e.playerName }}</td>
+        </ng-container>
+        <ng-container matColumnDef="hits">
+          <th mat-header-cell *matHeaderCellDef>Hits</th>
+          <td mat-cell *matCellDef="let e">{{ e.hits }}</td>
+        </ng-container>
+        <tr mat-header-row *matHeaderRowDef="columns"></tr>
+        <tr mat-row *matRowDef="let row; columns: columns"></tr>
+      </table>
+    } @else {
+      <p>No results yet.</p>
+    }
+  </mat-card-content>
+</mat-card>

@@ -1,0 +1,9 @@
+@if (connection.offline()) {
+  <p class="error" role="alert">Not connected to the server. Reload the page.</p>
+}
+<mat-card appearance="outlined">
+  <mat-card-content>
+    <app-hit-count [hits]="hits()" />
+    <button matButton="filled" type="button" (click)="reset()">Reset counter</button>
+  </mat-card-content>
+</mat-card>
