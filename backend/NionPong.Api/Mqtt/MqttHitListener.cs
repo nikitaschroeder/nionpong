@@ -1,3 +1,4 @@
+using MQTTnet.Formatter;
 using Microsoft.Extensions.Options;
 using MQTTnet;
 
@@ -17,6 +18,7 @@ public class MqttHitListener(IOptions<MqttOptions> options, IServiceScopeFactory
 
         var connectOptions = new MqttClientOptionsBuilder()
             .WithTcpServer(o.Host, o.Port)
+            .WithProtocolVersion(MqttProtocolVersion.V311)
             .WithCredentials(o.Username, o.Password)
             .Build();
         var subscribeOptions = new MqttClientSubscribeOptionsBuilder().WithTopicFilter(o.Topic).Build();
@@ -29,7 +31,9 @@ public class MqttHitListener(IOptions<MqttOptions> options, IServiceScopeFactory
             {
                 if (!client.IsConnected)
                 {
-                    await client.ConnectAsync(connectOptions, ct);
+                    var connected = await client.ConnectAsync(connectOptions, ct);
+                    if (connected.ResultCode != MqttClientConnectResultCode.Success)
+                        throw new InvalidOperationException($"broker refused connection: {connected.ResultCode}");
                     subscribed = false;
                 }
                 if (!subscribed)

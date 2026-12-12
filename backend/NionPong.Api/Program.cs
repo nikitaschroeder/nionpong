@@ -3,6 +3,13 @@ using NionPong.Api;
 using NionPong.Api.Mqtt;
 
 var builder = WebApplication.CreateBuilder(args);
+// Load local secrets from .env (gitignored). "__" maps to ":" so Mqtt__Host becomes Mqtt:Host.
+var envFile = Path.Combine(builder.Environment.ContentRootPath, ".env");
+if (File.Exists(envFile))
+    builder.Configuration.AddInMemoryCollection(File.ReadLines(envFile)
+        .Where(l => l.Contains('=') && !l.TrimStart().StartsWith('#'))
+        .Select(l => l.Split('=', 2))
+        .ToDictionary(p => p[0].Trim().Replace("__", ":"), p => (string?)p[1].Trim()));
 builder.Services.AddDbContext<AppDbContext>(o =>
     o.UseSqlite(builder.Configuration.GetConnectionString("Default") ?? "Data Source=nionpong.db"));
 
@@ -23,7 +30,7 @@ if (builder.Configuration.GetValue<bool>("Mqtt:Enabled"))
 
 var app = builder.Build();
 if (mqttMissing.Length > 0)
-    app.Logger.LogError("MQTT listener not started: missing config key(s) {Keys}. Run scripts/setup-mqtt.sh.",
+    app.Logger.LogError("MQTT listener not started: missing config key(s) {Keys}. Set them in backend/NionPong.Api/.env.",
         string.Join(", ", mqttMissing.Select(k => "Mqtt:" + k)));
 app.UseCors();
 
