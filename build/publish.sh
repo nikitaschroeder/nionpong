@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the downloadable app into dist/. Usage: build/publish.sh <win-x64|osx-arm64> <version>
+# Builds the downloadable app into dist/. Usage: build/publish.sh <win-x64|osx-arm64|osx-x64> <version>
 set -euo pipefail
 
 rid=${1:?usage: build/publish.sh <rid> <version>}
@@ -26,4 +26,4 @@ mv "dist/publish/NionPong.Api$ext" "dist/nionpong$ext"
 rm -rf dist/publish
 
 # A zip keeps the executable bit through the download.
-if [[ $rid == osx-* ]]; then (cd dist && zip -q nionpong-mac.zip nionpong); fi
+if [[ $rid == osx-* ]]; then (cd dist && zip -q "nionpong-mac-${rid#osx-}.zip" nionpong); fi

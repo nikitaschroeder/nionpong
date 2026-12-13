@@ -14,9 +14,9 @@ The downloads are not signed, so the system blocks them on first launch.
 1. Download `nionpong.exe` and double-click it.
 2. At the SmartScreen warning, choose **More info** > **Run anyway**.
 
-### Mac (Apple Silicon only)
+### Mac
 
-1. Download `nionpong-mac.zip` and unzip it.
+1. Download `nionpong-mac-arm64.zip` (Apple Silicon) or `nionpong-mac-x64.zip` (Intel) and unzip it.
 2. Double-click `nionpong`. At the warning, click **Done**, not **Move to Trash**.
 3. Go to **System Settings** > **Privacy & Security** > **Open Anyway**.
 
@@ -48,5 +48,5 @@ git push origin v1.0.0
 Build locally (output in `dist/`, stop `ng serve` first):
 
 ```bash
-build/publish.sh osx-arm64 0.0.0-dev
+build/publish.sh osx-arm64 0.0.0-dev  # or osx-x64, win-x64
 ```

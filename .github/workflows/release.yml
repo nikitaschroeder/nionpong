@@ -43,7 +43,7 @@ jobs:
           path: dist
           merge-multiple: true
       - run: >
-          gh release create "$TAG" dist/nionpong.exe dist/nionpong-mac.zip
+          gh release create "$TAG" dist/nionpong.exe dist/nionpong-mac-arm64.zip dist/nionpong-mac-x64.zip
           --title "$TAG" --generate-notes --notes "$NOTES"
         env:
           GH_TOKEN: ${{ github.token }}
@@ -51,5 +51,5 @@ jobs:
           TAG: ${{ github.ref_name }}
           NOTES: |
             ## First launch
-            - **Mac** (Apple Silicon): unzip, open `nionpong` once, then go to System Settings > Privacy & Security > Open Anyway.
+            - **Mac** (`arm64` for Apple Silicon, `x64` for Intel): unzip, open `nionpong` once, then go to System Settings > Privacy & Security > Open Anyway.
             - **Windows**: open `nionpong.exe`, then at SmartScreen choose More info > Run anyway.
