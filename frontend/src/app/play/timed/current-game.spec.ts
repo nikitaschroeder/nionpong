@@ -3,13 +3,12 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { HubConnection } from '@microsoft/signalr';
 import { vi } from 'vitest';
-import { API } from '../../shared/api';
 import { HitsConnection } from '../../shared/hits-connection';
 import { CurrentGame } from './current-game';
 
 describe('CurrentGame', () => {
   const running = { id: 7, playerName: 'Bob', minutes: 1, remainingMs: 500, hits: 0 };
-  const url = `${API}/api/games/current`;
+  const url = '/api/games/current';
 
   beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] }));
 

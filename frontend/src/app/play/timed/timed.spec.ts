@@ -3,7 +3,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { HubConnection } from '@microsoft/signalr';
 import { MockInstance, vi } from 'vitest';
-import { API } from '../../shared/api';
 import { Timed } from './timed';
 
 const running = { id: 7, playerName: 'Bob', minutes: 1, remainingMs: 59_500, hits: 0 };
@@ -22,10 +21,10 @@ beforeEach(() => {
 
 afterEach(() => vi.restoreAllMocks());
 
-const current = () => http.expectOne(`${API}/api/games/current`);
+const current = () => http.expectOne('/api/games/current');
 const lobby = () => {
-  http.expectOne(`${API}/api/players`).flush([{ id: 1, name: 'Ann' }]);
-  http.expectOne(`${API}/api/leaderboard`).flush([]);
+  http.expectOne('/api/players').flush([{ id: 1, name: 'Ann' }]);
+  http.expectOne('/api/leaderboard').flush([]);
 };
 
 function setup(game: object | null) {
@@ -52,7 +51,7 @@ describe('Timed', () => {
     const { page } = setup({ ...running, remainingMs, hits: 4 });
     const text = page.textContent;
     page.querySelector('button')!.click();
-    return { text, body: http.expectOne(`${API}/api/games/7/end`).request.body };
+    return { text, body: http.expectOne('/api/games/7/end').request.body };
   }
 
   it('discards when ended while the countdown is running', async () => {
@@ -89,14 +88,14 @@ describe('Timed', () => {
     await settle();
 
     page.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
-    expect(http.expectOne(`${API}/api/games`).request.body).toEqual({ playerId: 1, minutes: 3 });
+    expect(http.expectOne('/api/games').request.body).toEqual({ playerId: 1, minutes: 3 });
   });
 
   it('keeps a command error after the refetch', async () => {
     const { page, settle } = setup(running);
     page.querySelector('button')!.click();
     http
-      .expectOne(`${API}/api/games/7/end`)
+      .expectOne('/api/games/7/end')
       .flush({ error: 'Nope' }, { status: 409, statusText: 'Conflict' });
     await settle();
     current().flush(running);

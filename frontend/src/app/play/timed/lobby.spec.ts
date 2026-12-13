@@ -3,7 +3,6 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { HubConnection } from '@microsoft/signalr';
 import { vi } from 'vitest';
-import { API } from '../../shared/api';
 import { HitsConnection } from '../../shared/hits-connection';
 import { CurrentGame } from './current-game';
 import { Lobby } from './lobby';
@@ -26,9 +25,9 @@ describe('Lobby', () => {
     const lobby = TestBed.inject(Lobby);
     const current = TestBed.inject(CurrentGame);
     const http = TestBed.inject(HttpTestingController);
-    const idle = () => http.expectOne(`${API}/api/games/current`).flush(null);
-    const players = () => http.expectOne(`${API}/api/players`);
-    const leaderboard = () => http.expectOne(`${API}/api/leaderboard`);
+    const idle = () => http.expectOne('/api/games/current').flush(null);
+    const players = () => http.expectOne('/api/players');
+    const leaderboard = () => http.expectOne('/api/leaderboard');
 
     idle();
     players().flush([{ id: 1, name: 'Ann' }]);

@@ -2,7 +2,6 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { ApplicationRef } from '@angular/core';
 import { TestBed } from '@angular/core/testing';
-import { API } from '../shared/api';
 import { RunningGame } from './running-game';
 
 describe('RunningGame', () => {
@@ -12,7 +11,7 @@ describe('RunningGame', () => {
     });
     const game = TestBed.inject(RunningGame);
     TestBed.tick();
-    const request = TestBed.inject(HttpTestingController).expectOne(`${API}/api/games/current`);
+    const request = TestBed.inject(HttpTestingController).expectOne('/api/games/current');
     return { game, request, settle: () => TestBed.inject(ApplicationRef).whenStable() };
   }
 

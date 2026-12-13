@@ -1,7 +1,6 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
 import { Subject } from 'rxjs';
-import { API } from './api';
 
 // Provide it on the page that uses it: the connection lives and stops with that page.
 @Injectable()
@@ -17,7 +16,8 @@ export class HitsConnection {
 
   constructor() {
     const connection: HubConnection = new HubConnectionBuilder()
-      .withUrl(`${API}/hubs/hits`)
+      // Absolute, because SignalR rejects a relative address when it runs under Node (tests).
+      .withUrl(new URL('/hubs/hits', document.baseURI).href)
       .withAutomaticReconnect()
       .build();
     connection.on('HitReceived', ({ cupId }: { cupId: number }) => this.hits.next(cupId));

@@ -6,6 +6,23 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!-- The downloadable app (build/publish.sh): one file that needs no .NET install. -->
+  <PropertyGroup Condition="'$(Packaged)' == 'true'">
+    <SelfContained>true</SelfContained>
+    <PublishSingleFile>true</PublishSingleFile>
+    <IncludeAllContentForSelfExtract>true</IncludeAllContentForSelfExtract>
+    <DebugType>none</DebugType>
+    <!-- With static web assets on, wwwroot is published next to the binary instead of inside it. -->
+    <StaticWebAssetsEnabled>false</StaticWebAssetsEnabled>
+  </PropertyGroup>
+
+  <ItemGroup Condition="'$(Packaged)' == 'true'">
+    <RuntimeHostConfigurationOption Include="NionPong.Packaged" Value="true" />
+    <!-- The Web SDK keeps these out of the single file unless told otherwise. -->
+    <Content Update="wwwroot/**;appsettings.json" ExcludeFromSingleFile="false" />
+    <Content Update="appsettings.Development.json" CopyToPublishDirectory="Never" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design" Version="10.0.11">
       <IncludeAssets>runtime; build; native; contentfiles; analyzers; buildtransitive</IncludeAssets>

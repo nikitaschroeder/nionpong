@@ -1,7 +1,6 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { API } from '../shared/api';
 import { Players } from './players';
 
 describe('Players', () => {
@@ -17,14 +16,14 @@ describe('Players', () => {
       await new Promise((resolve) => setTimeout(resolve));
       fixture.detectChanges();
     };
-    const list = () => http.expectOne({ method: 'GET', url: `${API}/api/players` });
+    const list = () => http.expectOne({ method: 'GET', url: '/api/players' });
     list().flush([]);
     await settle();
 
     const input = page.querySelector<HTMLInputElement>('input')!;
     const add = async (status: number) => {
       page.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
-      const post = http.expectOne({ method: 'POST', url: `${API}/api/players` });
+      const post = http.expectOne({ method: 'POST', url: '/api/players' });
       expect(post.request.body).toEqual({ name: 'Ann' });
       post.flush({ error: 'Taken' }, { status, statusText: '' });
       await settle();

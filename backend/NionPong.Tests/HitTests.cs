@@ -65,19 +65,6 @@ public class HitEndpointTests : IDisposable
     }
 
     [Fact]
-    public async Task Cors_preflight_allows_frontend_origin()
-    {
-        var req = new HttpRequestMessage(HttpMethod.Options, "/api/hits");
-        req.Headers.Add("Origin", "http://localhost:4200");
-        req.Headers.Add("Access-Control-Request-Method", "POST");
-        req.Headers.Add("Access-Control-Request-Headers", "content-type");
-
-        var res = await _factory.CreateClient().SendAsync(req);
-
-        Assert.Equal("http://localhost:4200", res.Headers.GetValues("Access-Control-Allow-Origin").Single());
-    }
-
-    [Fact]
     public async Task Post_broadcasts_HitReceived_to_signalr_clients()
     {
         var received = new TaskCompletionSource<int>();

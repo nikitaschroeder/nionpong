@@ -2,7 +2,7 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom, map, merge, shareReplay, startWith, Subject, switchMap } from 'rxjs';
-import { API, GameState } from '../../shared/api';
+import { GameState } from '../../shared/api';
 import { errorMessage } from '../../shared/error-message';
 import { HitsConnection } from '../../shared/hits-connection';
 import { reportError } from '../../shared/report-error';
@@ -19,9 +19,7 @@ export class CurrentGame {
   readonly answer$ = merge(this.refresh$, this.hits.hit$, this.hits.connected$).pipe(
     startWith(undefined),
     switchMap(() =>
-      this.http
-        .get<GameState | null>(`${API}/api/games/current`)
-        .pipe(reportError((e) => this.fail(e))),
+      this.http.get<GameState | null>('/api/games/current').pipe(reportError((e) => this.fail(e))),
     ),
     // performance.now() is monotonic; the server's clock is never compared with ours.
     map((game) => ({ game, deadline: performance.now() + (game?.remainingMs ?? 0) })),
@@ -45,11 +43,11 @@ export class CurrentGame {
   }
 
   start(playerId: number | null, minutes: number | null): Promise<void> {
-    return this.send(`${API}/api/games`, { playerId, minutes });
+    return this.send('/api/games', { playerId, minutes });
   }
 
   end(gameId: number): Promise<void> {
-    return this.send(`${API}/api/games/${gameId}/end`, { save: this.timeUp() });
+    return this.send(`/api/games/${gameId}/end`, { save: this.timeUp() });
   }
 
   fail(e: HttpErrorResponse): void {

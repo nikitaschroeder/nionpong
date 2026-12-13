@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, mergeMap, Observable } from 'rxjs';
-import { API, LeaderboardEntry } from '../../shared/api';
+import { LeaderboardEntry } from '../../shared/api';
 import { PlayerApi } from '../../shared/player-api';
 import { reportError } from '../../shared/report-error';
 import { CurrentGame } from './current-game';
@@ -15,7 +15,7 @@ export class Lobby {
 
   readonly players = this.refetchedWhenIdle(inject(PlayerApi).list());
   readonly leaderboard = this.refetchedWhenIdle(
-    inject(HttpClient).get<LeaderboardEntry[]>(`${API}/api/leaderboard`),
+    inject(HttpClient).get<LeaderboardEntry[]>('/api/leaderboard'),
   );
 
   // A failed fetch is reported and the previous list stays.

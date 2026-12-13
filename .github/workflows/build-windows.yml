@@ -1,0 +1,40 @@
+name: build-windows
+
+on:
+  workflow_call:
+    inputs:
+      version:
+        type: string
+        default: 0.0.0-dev
+  workflow_dispatch:
+    inputs:
+      version:
+        type: string
+        default: 0.0.0-dev
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+      - run: bash build/publish.sh win-x64 "$VERSION"
+        shell: bash
+        env:
+          VERSION: ${{ inputs.version }}
+      - name: Smoke test
+        run: bash build/smoke.sh dist/nionpong.exe
+        shell: bash
+      - uses: actions/upload-artifact@v7
+        with:
+          name: windows
+          path: dist/nionpong.exe
+          if-no-files-found: error

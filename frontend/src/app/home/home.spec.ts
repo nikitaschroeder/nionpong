@@ -2,7 +2,6 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
-import { API } from '../shared/api';
 import { Home } from './home';
 
 describe('Home', () => {
@@ -15,8 +14,8 @@ describe('Home', () => {
     fixture.detectChanges();
     return {
       page: fixture.nativeElement as HTMLElement,
-      modes: http.expectOne(`${API}/api/game-modes`),
-      current: http.expectOne(`${API}/api/games/current`),
+      modes: http.expectOne('/api/game-modes'),
+      current: http.expectOne('/api/games/current'),
       settle: () => fixture.whenStable(),
     };
   }

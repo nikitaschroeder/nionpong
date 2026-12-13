@@ -1,5 +1,3 @@
-export const API = 'http://localhost:5215';
-
 export interface Player {
   id: number;
   name: string;

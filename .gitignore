@@ -6,3 +6,7 @@ obj/
 *.db-shm
 *.db-wal
 .env
+
+# Written by build/publish.sh
+backend/NionPong.Api/wwwroot/
+/dist/
