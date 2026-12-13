@@ -1,0 +1,123 @@
+:host {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+/* Film grain */
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+.floor {
+  position: absolute;
+  left: -50%;
+  right: -50%;
+  bottom: -8%;
+  height: 55%;
+  transform: perspective(600px) rotateX(64deg);
+  transform-origin: bottom;
+  opacity: 0.35;
+  background:
+    linear-gradient(90deg, #8ea0ff33 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(#8ea0ff33 1px, transparent 1px) 0 0 / 80px 80px;
+  mask: radial-gradient(50% 70% at 50% 100%, #000 30%, transparent 75%);
+}
+
+.beam {
+  position: absolute;
+  top: -12%;
+  width: 30%;
+  height: 115%;
+  filter: blur(26px);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+}
+
+.beam.l {
+  left: 6%;
+  rotate: -26deg;
+  background: linear-gradient(#9fb0ff4d, transparent 80%);
+}
+
+.beam.r {
+  right: 6%;
+  rotate: 26deg;
+  background: linear-gradient(#ffc07a40, transparent 80%);
+}
+
+.ball {
+  position: absolute;
+  left: var(--x);
+  top: var(--y);
+  width: var(--s);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  filter: blur(var(--b));
+  opacity: 0.85;
+  background: radial-gradient(circle at 35% 30%, #fff, #e9ecfb 55%, #9aa3d6);
+}
+
+/* Scroll: the stage reacts to the scroll position of the hero's view timeline */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1101px) {
+    .beam,
+    .floor,
+    .ball {
+      animation-timeline: --hero;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-range: contain 0% contain 100%;
+    }
+
+    .beam.l {
+      animation-name: swingl;
+    }
+
+    .beam.r {
+      animation-name: swingr;
+    }
+
+    .floor {
+      animation-name: floor;
+    }
+
+    .ball {
+      animation-name: drift;
+    }
+  }
+}
+
+@keyframes swingl {
+  to {
+    rotate: -6deg;
+    opacity: 0.4;
+  }
+}
+
+@keyframes swingr {
+  to {
+    rotate: 6deg;
+    opacity: 0.4;
+  }
+}
+
+@keyframes floor {
+  to {
+    background-position:
+      0 320px,
+      0 320px;
+  }
+}
+
+@keyframes drift {
+  to {
+    transform: translateY(calc(var(--d) * -1vh));
+  }
+}

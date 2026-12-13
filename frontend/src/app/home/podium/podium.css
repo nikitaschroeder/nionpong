@@ -1,0 +1,156 @@
+:host {
+  display: block;
+}
+
+.board {
+  scroll-margin-top: calc(var(--navbar-height) / 2);
+  background: var(--ink);
+  color: var(--cream);
+  border-radius: 44px 44px 0 0;
+}
+
+.wrap {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: clamp(56px, 9vw, 120px) 24px;
+  --head-title: var(--cream);
+  --head-text: #aab3e8;
+}
+
+/* The global error colour is made for light pages. */
+.error {
+  color: #ffb4a8;
+}
+
+.empty {
+  color: #aab3e8;
+  font-size: 18px;
+}
+
+.podium {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  align-items: end;
+  list-style: none;
+  height: 380px;
+}
+
+.podium:empty {
+  display: none;
+}
+
+.podium li {
+  grid-row: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  height: 100%;
+}
+
+.p1 {
+  grid-column: 2;
+}
+
+.p2 {
+  grid-column: 1;
+}
+
+.p3 {
+  grid-column: 3;
+}
+
+.who {
+  font-size: 22px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  text-align: center;
+}
+
+.bar {
+  position: relative;
+  height: var(--h);
+  border-radius: 24px 24px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 22px;
+  transform-origin: bottom;
+  background: linear-gradient(#ffffff1f, #ffffff08);
+  border: 1px solid #ffffff1f;
+}
+
+.p1 .bar {
+  background: linear-gradient(#ffb21e, var(--coral));
+  border: 0;
+  color: #2b0800;
+  box-shadow: 0 0 80px #ff7a3a55;
+}
+
+.bar b {
+  font-size: clamp(40px, 5vw, 64px);
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.bar small {
+  opacity: 0.75;
+}
+
+.bar em {
+  position: absolute;
+  bottom: 16px;
+  font-style: normal;
+  font-size: 15px;
+  opacity: 0.6;
+}
+
+.rest {
+  list-style: none;
+  margin-top: 28px;
+}
+
+.rest li {
+  display: flex;
+  gap: 20px;
+  padding: 16px 4px;
+  border-top: 1px solid #ffffff1a;
+  font-size: 18px;
+}
+
+.rest em {
+  font-style: normal;
+  color: #8890c8;
+  width: 24px;
+}
+
+.rest span {
+  margin-right: auto;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .bar {
+      animation: grow linear both;
+      animation-timeline: view();
+      animation-range: entry 20% cover 45%;
+    }
+  }
+}
+
+@keyframes grow {
+  from {
+    transform: scaleY(0.05);
+  }
+}
+
+@media (max-width: 800px) {
+  .podium {
+    height: 300px;
+    gap: 10px;
+  }
+
+  .who {
+    font-size: 17px;
+  }
+}

@@ -16,29 +16,50 @@ describe('Home', () => {
       page: fixture.nativeElement as HTMLElement,
       modes: http.expectOne('/api/game-modes'),
       current: http.expectOne('/api/games/current'),
+      leaderboard: http.expectOne('/api/leaderboard'),
       settle: () => fixture.whenStable(),
     };
   }
 
-  it('welcomes and shows the modes', async () => {
-    const { page, modes, current, settle } = await setup();
-    modes.flush([{ name: 'Timed', description: 'Quick', image: 'timed.svg' }]);
+  const timed = { name: 'Timed', description: 'Quick', image: 'timed.svg' };
+
+  it('asks "How many can you hit?" and shows modes and results', async () => {
+    const { page, modes, current, leaderboard, settle } = await setup();
+    modes.flush([timed, { ...timed, name: 'Dummy-A' }]);
     current.flush(null, { status: 204, statusText: 'No Content' });
+    leaderboard.flush([{ playerId: 1, playerName: 'Alex', hits: 14 }]);
     await settle();
 
-    expect(page.textContent).toContain('Choose a game and have fun');
-    expect(page.querySelectorAll('app-game-mode-card').length).toBe(1);
-    expect(page.textContent).not.toContain('A game is running');
+    expect(page.querySelector('h1')!.textContent).toContain('How many');
+    expect(page.querySelector('h1')!.textContent).toContain('can you hit?');
+    const play = page.querySelector('a.hot')!;
+    expect(play.textContent!.trim()).toBe('Play timed game');
+    expect(play.getAttribute('href')).toBe('/play/timed');
+    expect(page.querySelectorAll('app-game-picker a').length).toBe(2);
+    expect(page.querySelector('.podium .who')!.textContent).toBe('Alex');
     expect(page.querySelector('.error')).toBeNull();
   });
 
-  it('says when the modes cannot be loaded', async () => {
-    const { page, modes, current, settle } = await setup();
-    modes.error(new ProgressEvent('error'));
-    current.error(new ProgressEvent('error'));
+  it('leads back to the game while one is running', async () => {
+    const { page, modes, current, leaderboard, settle } = await setup();
+    modes.flush([timed]);
+    current.flush({ id: 7 });
+    leaderboard.flush([]);
     await settle();
 
-    expect(page.querySelector('.error')!.textContent).toBe('Could not load the game modes.');
-    expect(page.textContent).not.toContain('A game is running');
+    expect(page.querySelector('a.hot')!.textContent!.trim()).toBe('Go to the game');
+    expect(page.textContent).toContain('No results yet.');
+  });
+
+  it('says when the modes or the leaderboard cannot be loaded', async () => {
+    const { page, modes, current, leaderboard, settle } = await setup();
+    modes.error(new ProgressEvent('error'));
+    current.error(new ProgressEvent('error'));
+    leaderboard.error(new ProgressEvent('error'));
+    await settle();
+
+    const errors = [...page.querySelectorAll('.error')].map((e) => e.textContent);
+    expect(errors).toEqual(['Could not load the game modes.', 'Could not load the leaderboard.']);
+    expect(page.querySelector('a.hot')!.textContent!.trim()).toBe('Play timed game');
   });
 });

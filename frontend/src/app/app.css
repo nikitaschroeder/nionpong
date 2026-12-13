@@ -4,8 +4,12 @@
   min-height: 100dvh;
 }
 main {
+  /* Kept as properties so a full-bleed page (home) can cancel them. */
+  --main-pad-top: calc(var(--navbar-height) + var(--app-space) * 10);
+  --main-pad-x: calc(var(--app-space) * 6);
+  --main-pad-bottom: calc(var(--app-space) * 10);
   flex: 1;
   display: flex;
   flex-direction: column;
-  padding: calc(var(--app-space) * 10) calc(var(--app-space) * 6);
+  padding: var(--main-pad-top) var(--main-pad-x) var(--main-pad-bottom);
 }

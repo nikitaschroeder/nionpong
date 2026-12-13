@@ -1,6 +1,6 @@
-<app-welcome-card />
-<app-running-game-banner [running]="runningGame.running()" />
-@if (gameModes.failed()) {
-  <p class="error" role="alert">Could not load the game modes.</p>
-}
-<app-game-mode-grid [modes]="gameModes.modes()" />
+<app-hero [running]="runningGame.running()" />
+<div class="sheet">
+  <app-score-ticker [entries]="leaderboard.entries()" />
+  <app-game-picker [modes]="gameModes.modes()" [failed]="gameModes.failed()" />
+  <app-podium [entries]="leaderboard.entries()" [failed]="leaderboard.failed()" />
+</div>

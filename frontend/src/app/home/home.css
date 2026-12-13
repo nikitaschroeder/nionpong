@@ -1,0 +1,30 @@
+:host {
+  /* Home page palette, inherited by the home sections. */
+  --ink: #0b1038;
+  --indigo: #4b61d1;
+  --coral: #ff6b4a;
+  --amber: #ffb21e;
+  --cream: #fff4e4;
+  --page: #f1f4fe;
+  --text: #141a3d;
+  --muted: #5a6290;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+  display: block;
+  /* Full bleed: cancel the padding of <main> so the stage sits under the navbar. */
+  margin: calc(var(--main-pad-top) * -1) calc(var(--main-pad-x) * -1)
+    calc(var(--main-pad-bottom) * -1);
+  /* clip, never hidden: hidden would break the sticky stage. */
+  overflow-x: clip;
+  color: var(--text);
+}
+
+/* The page slides over the pinned stage. */
+.sheet {
+  position: relative;
+  z-index: 5;
+  margin-top: -14vh;
+  background: var(--page);
+  border-radius: 44px 44px 0 0;
+  box-shadow: 0 -30px 80px #0b103880;
+}

@@ -1,0 +1,13 @@
+<div class="beam l"></div>
+<div class="beam r"></div>
+<div class="floor"></div>
+@for (ball of balls; track $index) {
+  <i
+    class="ball"
+    [style.--x]="ball.x + '%'"
+    [style.--y]="ball.y + '%'"
+    [style.--s]="ball.s + 'px'"
+    [style.--d]="ball.d"
+    [style.--b]="ball.b + 'px'"
+  ></i>
+}

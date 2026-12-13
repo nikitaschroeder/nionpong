@@ -1,0 +1,18 @@
+@if (items().length > 0) {
+  <section class="ticker" aria-label="Best scores">
+    <div class="track">
+      @for (hidden of copies; track hidden) {
+        <ul [attr.aria-hidden]="hidden ? 'true' : null">
+          @for (item of items(); track $index) {
+            <li [attr.aria-hidden]="item.decoy ? 'true' : null">
+              <span
+                ><b>{{ item.entry.hits }}</b> hits {{ item.entry.playerName }}</span
+              >
+              <app-cup-icon />
+            </li>
+          }
+        </ul>
+      }
+    </div>
+  </section>
+}

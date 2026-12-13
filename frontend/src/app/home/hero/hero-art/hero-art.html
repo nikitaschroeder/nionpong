@@ -1,0 +1,102 @@
+<img
+  src="assets/scene.webp"
+  width="1800"
+  height="1700"
+  fetchpriority="high"
+  alt="The nionpong cup box with its ball slide"
+/>
+<svg #overlay viewBox="0 0 1800 1700" aria-hidden="true">
+  <defs>
+    <radialGradient id="ball-fill" cx=".36" cy=".3">
+      <stop stop-color="#fff" />
+      <stop offset=".65" stop-color="#eef0fb" />
+      <stop offset="1" stop-color="#a9b0d6" />
+    </radialGradient>
+    <radialGradient id="glow-fill">
+      <stop stop-color="#ffb020" stop-opacity=".95" />
+      <stop offset=".55" stop-color="#ff6b1a" stop-opacity=".45" />
+      <stop offset="1" stop-color="#ff6b1a" stop-opacity="0" />
+    </radialGradient>
+    <linearGradient id="trail-fill" gradientUnits="userSpaceOnUse" x1="1674" y1="0" x2="900" y2="0">
+      <stop stop-color="#fff" stop-opacity="0" />
+      <stop offset="1" stop-color="#fff" stop-opacity=".9" />
+    </linearGradient>
+  </defs>
+  <ellipse class="glow" cx="900" cy="1000" rx="163" ry="120" fill="url(#glow-fill)" />
+  <path
+    class="flying"
+    d="M1674 510 Q1377 -173 900 467"
+    fill="none"
+    stroke="url(#trail-fill)"
+    stroke-width="9"
+    stroke-linecap="round"
+    stroke-dasharray="2 34"
+  />
+  <ellipse
+    cx="900"
+    cy="467"
+    rx="131"
+    ry="94"
+    fill="none"
+    stroke="#fff3c4"
+    stroke-width="9"
+    opacity="0"
+  >
+    <animate
+      attributeName="opacity"
+      dur="4.5s"
+      repeatCount="indefinite"
+      keyTimes="0;.33;.36;.55;1"
+      values="0;0;1;0;0"
+    />
+    <animate
+      attributeName="rx"
+      dur="4.5s"
+      repeatCount="indefinite"
+      keyTimes="0;.34;.55;1"
+      values="131;131;248;248"
+    />
+    <animate
+      attributeName="ry"
+      dur="4.5s"
+      repeatCount="indefinite"
+      keyTimes="0;.34;.55;1"
+      values="94;94;179;179"
+    />
+  </ellipse>
+  <circle class="flying" r="60" fill="url(#ball-fill)">
+    <animateMotion
+      dur="4.5s"
+      repeatCount="indefinite"
+      path="M1674 510 Q1377 -173 900 467"
+      calcMode="linear"
+      keyPoints="0;1;1"
+      keyTimes="0;.36;1"
+    />
+    <animate
+      attributeName="opacity"
+      dur="4.5s"
+      repeatCount="indefinite"
+      keyTimes="0;.04;.34;.38;1"
+      values="0;1;1;0;0"
+    />
+  </circle>
+  <circle r="59" fill="url(#ball-fill)" opacity="0">
+    <animateMotion
+      dur="4.5s"
+      repeatCount="indefinite"
+      path="M900 1004 L900 1075 L900 1561 L900 1745"
+      calcMode="linear"
+      keyPoints="0;0;1;1"
+      keyTimes="0;.48;.92;1"
+    />
+    <animate
+      attributeName="opacity"
+      dur="4.5s"
+      repeatCount="indefinite"
+      keyTimes="0;.45;.5;.84;.92;1"
+      values="0;0;1;1;0;0"
+    />
+  </circle>
+  <circle class="still" cx="900" cy="1318" r="59" fill="url(#ball-fill)" />
+</svg>

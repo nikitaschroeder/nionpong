@@ -1,0 +1,22 @@
+:host {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: end;
+  gap: 16px 48px;
+  margin-bottom: 40px;
+}
+
+h2 {
+  font-size: clamp(40px, 5.6vw, 76px);
+  line-height: 0.95;
+  letter-spacing: -0.045em;
+  color: var(--head-title);
+}
+
+p {
+  max-width: 34ch;
+  color: var(--head-text);
+  font-size: 17px;
+  line-height: 1.55;
+}

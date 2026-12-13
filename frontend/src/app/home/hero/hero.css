@@ -1,0 +1,274 @@
+:host {
+  display: block;
+}
+
+.hero {
+  view-timeline: --hero;
+}
+
+.pin {
+  position: relative;
+  height: 100vh;
+  min-height: 640px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: calc(76px + 7vh);
+  background:
+    radial-gradient(55% 35% at 50% 98%, #ff7a3a55, transparent 70%),
+    radial-gradient(60% 55% at 50% 58%, #3d53d080, transparent 72%),
+    linear-gradient(#090d30, #121a58 62%, #0b1038);
+}
+
+h1 {
+  position: relative;
+  z-index: 1;
+  text-align: center;
+  font-size: clamp(52px, 9.2vw, 148px);
+  line-height: 0.9;
+  letter-spacing: -0.05em;
+  font-weight: 700;
+}
+
+h1 .line {
+  display: block;
+  padding: 0 0.04em 0.06em;
+  background: linear-gradient(180deg, #fffaf0 15%, #ffd58a 58%, #ff7d4d 96%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 0 #0b103880) drop-shadow(0 0 46px #ff8a4a50);
+}
+
+.art-wrap {
+  position: relative;
+  z-index: 2;
+  margin-top: -2.5vh;
+  height: min(64vh, 800px);
+  aspect-ratio: 1800 / 1700;
+  transform-origin: 50% 45%;
+}
+
+.intro {
+  position: absolute;
+  z-index: 3;
+  left: max(32px, calc(50% - 590px));
+  bottom: 23vh; /* clears the 14vh the content sheet slides over the stage */
+  max-width: 400px;
+  color: #d7dcfb;
+  font-size: 17px;
+  line-height: 1.55;
+}
+
+.cta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 22px;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 26px;
+  border-radius: 99px;
+  font-weight: 600;
+  font-size: 16px;
+  color: inherit;
+  text-decoration: none;
+  transition:
+    transform 0.2s var(--ease),
+    box-shadow 0.2s;
+}
+
+.btn.hot {
+  background: linear-gradient(180deg, #ff8a5c, var(--coral));
+  color: #2b0800;
+  box-shadow:
+    inset 0 1px #ffffff80,
+    0 10px 30px #ff6b4a66;
+}
+
+.btn.hot:hover {
+  transform: translateY(-2px);
+  box-shadow:
+    inset 0 1px #ffffff80,
+    0 16px 40px #ff6b4a88;
+}
+
+.btn.ghost {
+  color: var(--cream);
+  border: 1px solid #ffffff40;
+  background: #ffffff0d;
+  backdrop-filter: blur(8px);
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.cue {
+  position: absolute;
+  z-index: 3;
+  right: max(32px, calc(50% - 590px));
+  bottom: 23vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  color: #aab3e8;
+  font-size: 14px;
+}
+
+.cue i {
+  width: 2px;
+  height: 64px;
+  border-radius: 2px;
+  background: linear-gradient(var(--amber), transparent);
+  transform-origin: top;
+}
+
+/* Load: one orchestrated entrance */
+@media (prefers-reduced-motion: no-preference) {
+  h1 .line {
+    animation: up 1.1s var(--ease) both;
+  }
+
+  h1 .line + .line {
+    animation-delay: 0.12s;
+  }
+
+  .intro,
+  .cue {
+    animation: fade 0.8s ease 0.7s both;
+  }
+
+  .cue i {
+    animation: drip 1.8s var(--ease) infinite;
+  }
+}
+
+/* Scroll: the stage pins and reacts to the scroll position. Without it the hero is one static screen. */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) and (min-width: 1101px) {
+    .hero {
+      height: 200vh;
+    }
+
+    .pin {
+      position: sticky;
+      top: 0;
+    }
+
+    .intro,
+    .cue {
+      bottom: 9vh;
+    }
+
+    h1,
+    .art-wrap,
+    .intro,
+    .cue {
+      animation-timeline: --hero;
+      animation-fill-mode: both;
+      animation-timing-function: linear;
+      animation-range: contain 0% contain 100%;
+    }
+
+    h1 {
+      animation-name: h1out;
+      animation-range: contain 0% contain 55%;
+    }
+
+    .art-wrap {
+      animation-name: dive;
+    }
+
+    .intro,
+    .cue {
+      animation-name: away;
+      animation-range: contain 0% contain 22%;
+    }
+  }
+}
+
+@keyframes up {
+  from {
+    transform: translateY(60%);
+    opacity: 0;
+    filter: blur(10px);
+  }
+}
+
+@keyframes fade {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+}
+
+@keyframes drip {
+  0% {
+    scale: 1 0;
+  }
+  60% {
+    scale: 1 1;
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+  }
+}
+
+@keyframes h1out {
+  to {
+    transform: translateY(-26vh) scale(0.8);
+    opacity: 0;
+    filter: blur(8px);
+  }
+}
+
+@keyframes dive {
+  to {
+    transform: translateY(-12vh) scale(1.32);
+  }
+}
+
+@keyframes away {
+  to {
+    opacity: 0;
+    transform: translateY(40px);
+  }
+}
+
+/* Below 1100px the intro and cue would run into the art: stack instead. */
+@media (max-width: 1100px) {
+  .pin {
+    height: auto;
+    min-height: 0;
+    padding: calc(76px + 6vh) 20px 22vh;
+  }
+
+  .art-wrap {
+    height: auto;
+    width: min(112%, 520px);
+    margin-top: -2vh;
+  }
+
+  .intro {
+    position: static;
+    margin-top: 4px;
+    text-align: center;
+    max-width: none;
+  }
+
+  .cta {
+    justify-content: center;
+  }
+
+  .cue {
+    display: none;
+  }
+}

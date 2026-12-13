@@ -1,0 +1,31 @@
+<section class="board" id="board">
+  <div class="wrap">
+    <app-section-head title="Best in one minute" text="Beat the top score to take first place." />
+    @if (failed()) {
+      <p class="error" role="alert">Could not load the leaderboard.</p>
+    } @else if (entries().length === 0) {
+      <p class="empty">No results yet.</p>
+    }
+    <ol class="podium">
+      @for (bar of bars(); track bar.entry.playerId) {
+        <li [class]="'p' + bar.rank">
+          <span class="who">{{ bar.entry.playerName }}</span>
+          <span class="bar" [style.--h]="bar.percent + '%'">
+            <b>{{ bar.entry.hits }}</b>
+            <small>hits</small>
+            <em>{{ bar.rank }}</em>
+          </span>
+        </li>
+      }
+    </ol>
+    <ol class="rest" start="4">
+      @for (entry of rest(); track entry.playerId; let i = $index) {
+        <li>
+          <em>{{ i + 4 }}</em>
+          <span>{{ entry.playerName }}</span>
+          <b>{{ entry.hits }} hits</b>
+        </li>
+      }
+    </ol>
+  </div>
+</section>

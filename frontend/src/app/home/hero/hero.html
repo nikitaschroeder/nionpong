@@ -1,0 +1,20 @@
+<section class="hero">
+  <div class="pin">
+    <app-hero-stage />
+    <h1>
+      <span class="line">How many</span>
+      <span class="line">can you hit?</span>
+    </h1>
+    <div class="art-wrap"><app-hero-art /></div>
+    <div class="intro">
+      <p>Six cups and sixty seconds. Every hit in the box is counted live.</p>
+      <div class="cta">
+        <a class="btn hot" routerLink="/play/timed">
+          {{ running() ? 'Go to the game' : 'Play timed game' }}
+        </a>
+        <a class="btn ghost" href="#board">See leaderboard</a>
+      </div>
+    </div>
+    <div class="cue" aria-hidden="true">Scroll<i></i></div>
+  </div>
+</section>

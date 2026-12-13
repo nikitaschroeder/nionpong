@@ -1,0 +1,56 @@
+:host {
+  position: absolute;
+  inset: 0;
+  display: block;
+}
+
+img,
+svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+svg {
+  overflow: visible;
+}
+
+.glow {
+  mix-blend-mode: screen;
+}
+
+.still {
+  display: none;
+}
+
+.frozen .flying {
+  display: none;
+}
+
+.frozen .still {
+  display: inline;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  :host {
+    animation: pop 1.2s var(--ease) 0.25s both;
+  }
+
+  .glow {
+    animation: pulse 2.2s ease-in-out infinite;
+  }
+}
+
+@keyframes pop {
+  from {
+    transform: translateY(8%) scale(0.92);
+    opacity: 0;
+  }
+}
+
+@keyframes pulse {
+  50% {
+    opacity: 0.55;
+  }
+}
