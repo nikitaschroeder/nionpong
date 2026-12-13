@@ -18,3 +18,9 @@ export interface LeaderboardEntry {
   playerName: string;
   hits: number;
 }
+
+export interface GameMode {
+  name: string;
+  description: string;
+  image: string;
+}

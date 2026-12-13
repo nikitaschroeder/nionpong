@@ -3,7 +3,7 @@ import { FormsModule } from '@angular/forms';
 import { MatButton } from '@angular/material/button';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
-import { Player } from '../../shared/api';
+import { Player } from '../../../shared/api';
 
 @Component({
   selector: 'app-new-game-form',

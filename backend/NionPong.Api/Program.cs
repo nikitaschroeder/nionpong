@@ -1,6 +1,7 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.SignalR;
 using NionPong.Api;
+using NionPong.Api.GameModes;
 using NionPong.Api.Hubs;
 using NionPong.Api.Mqtt;
 
@@ -18,6 +19,7 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddCors(o => o.AddDefaultPolicy(p =>
     p.WithOrigins("http://localhost:4200").AllowAnyHeader().AllowAnyMethod().AllowCredentials()));
 builder.Services.AddSignalR();
+builder.Services.AddGameModes(builder.Environment);
 
 string[] mqttMissing = [];
 if (builder.Configuration.GetValue<bool>("Mqtt:Enabled"))
@@ -54,6 +56,7 @@ app.MapPost("/api/hits", async (CreateHitRequest? req, AppDbContext db, IHubCont
 
 app.MapHub<HitsHub>("/hubs/hits");
 app.MapGameEndpoints();
+app.MapGameModeEndpoints();
 
 app.MapGet("/api/hits", async (AppDbContext db) =>
     await db.Hits.OrderByDescending(h => h.Id).Take(100).ToListAsync());

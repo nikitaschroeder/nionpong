@@ -1,9 +1,9 @@
 import { Component, computed, input, output } from '@angular/core';
 import { MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
-import { GameState } from '../../shared/api';
-import { HitCount } from '../../shared/hit-count/hit-count';
-import { PlayerAvatar } from '../../shared/player-avatar/player-avatar';
+import { GameState } from '../../../shared/api';
+import { HitCount } from '../../../shared/hit-count/hit-count';
+import { PlayerAvatar } from '../../../shared/player-avatar/player-avatar';
 
 @Component({
   selector: 'app-game-card',

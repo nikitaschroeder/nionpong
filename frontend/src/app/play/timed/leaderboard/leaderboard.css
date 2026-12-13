@@ -1,7 +1,5 @@
 :host {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--app-space) * 6);
+  display: block;
 }
 
 /* The rest comes from .surface-card. */

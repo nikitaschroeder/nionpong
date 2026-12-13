@@ -1,0 +1,17 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: calc(var(--app-space) * 10);
+}
+
+@media (max-width: 1100px) {
+  :host {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 600px) {
+  :host {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

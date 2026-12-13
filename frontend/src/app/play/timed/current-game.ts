@@ -2,10 +2,10 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom, map, merge, shareReplay, startWith, Subject, switchMap } from 'rxjs';
-import { API, GameState } from '../shared/api';
-import { errorMessage } from '../shared/error-message';
-import { HitsConnection } from '../shared/hits-connection';
-import { reportError } from '../shared/report-error';
+import { API, GameState } from '../../shared/api';
+import { errorMessage } from '../../shared/error-message';
+import { HitsConnection } from '../../shared/hits-connection';
+import { reportError } from '../../shared/report-error';
 
 @Injectable()
 export class CurrentGame {

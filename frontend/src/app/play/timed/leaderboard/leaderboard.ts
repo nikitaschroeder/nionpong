@@ -1,6 +1,6 @@
 import { Component, input } from '@angular/core';
-import { LeaderboardEntry } from '../../shared/api';
-import { PlayerAvatar } from '../../shared/player-avatar/player-avatar';
+import { LeaderboardEntry } from '../../../shared/api';
+import { PlayerAvatar } from '../../../shared/player-avatar/player-avatar';
 
 @Component({
   selector: 'app-leaderboard',

@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { LeaderboardEntry } from '../../shared/api';
+import { LeaderboardEntry } from '../../../shared/api';
 import { Leaderboard } from './leaderboard';
 
 describe('Leaderboard', () => {

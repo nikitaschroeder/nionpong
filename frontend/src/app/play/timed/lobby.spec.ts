@@ -3,8 +3,8 @@ import { HttpTestingController, provideHttpClientTesting } from '@angular/common
 import { TestBed } from '@angular/core/testing';
 import { HubConnection } from '@microsoft/signalr';
 import { vi } from 'vitest';
-import { API } from '../shared/api';
-import { HitsConnection } from '../shared/hits-connection';
+import { API } from '../../shared/api';
+import { HitsConnection } from '../../shared/hits-connection';
 import { CurrentGame } from './current-game';
 import { Lobby } from './lobby';
 

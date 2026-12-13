@@ -1,0 +1,43 @@
+using System.Net.Http.Json;
+using Microsoft.AspNetCore.Hosting;
+using Microsoft.AspNetCore.Mvc.Testing;
+using NionPong.Api.GameModes;
+
+namespace NionPong.Tests;
+
+public class GameModeTests : IDisposable
+{
+    private readonly string _dbFile = Path.Combine(Path.GetTempPath(), $"nionpong-{Guid.NewGuid():N}.db");
+
+    public void Dispose()
+    {
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+        File.Delete(_dbFile);
+    }
+
+    private async Task<List<GameModeResponse>> Modes(string environment)
+    {
+        using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
+            .UseEnvironment(environment)
+            .UseSetting("ConnectionStrings:Default", $"Data Source={_dbFile}"));
+        return (await factory.CreateClient().GetFromJsonAsync<List<GameModeResponse>>("/api/game-modes"))!;
+    }
+
+    [Fact]
+    public async Task Production_offers_only_the_timed_mode()
+    {
+        var mode = Assert.Single(await Modes("Production"));
+        Assert.Equal(new("Timed", "Hit as many cups as you can in the time.", "timed.svg"), mode);
+    }
+
+    [Fact]
+    public async Task Development_adds_the_dummies_with_usable_names()
+    {
+        var names = (await Modes("Development")).Select(m => m.Name).ToList();
+
+        Assert.Equal(["Timed", "Dummy-A", "Dummy-B", "Dummy-C"], names);
+        Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
+        // A name is part of the URL.
+        Assert.All(names, n => Assert.Matches("^[A-Za-z0-9-]+$", n));
+    }
+}

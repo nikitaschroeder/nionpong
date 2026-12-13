@@ -30,7 +30,8 @@ Angular frontend
 ## Key design decisions
 
 - **Sensors report raw events only.** Each hit is published with its cup ID. The backend decides what the hit means for the score.
-- **Game logic lives in the backend.** Each game mode is a separate class with the same interface, so new modes can be added without changing the hardware or the frontend.
+- **Game logic lives in the backend.** Each game mode is a separate class with the same interface, so new modes can be added without changing the hardware.
+- **The home page lists the game modes.** Each mode is an `IGameMode` class (name, description, image file in `frontend/public/assets/games/`), registered in `GameModeRegistration` and served by `GET /api/game-modes`. The name is also the key. A playable mode needs its own `/play/<name>` page (name lowercased); without one, `/play/<name>` says there is no game yet.
 - **Raw hit events are stored.** Results can be recalculated later and games can be replayed for debugging.
 - **Live updates use SignalR**, not polling.
 
@@ -43,7 +44,7 @@ Angular frontend
 ## Planned backend modules
 
 - `Mqtt/` – MQTT client as a background service, turns messages into hit events
-- `Games/` – game mode implementations and the game state machine
+- `GameModes/` – game mode implementations and the game state machine
 - `Data/` – EF Core entities and database context
 - `Api/` – REST endpoints for players, games, and modes
 - `Hubs/` – SignalR hub for live scoreboard updates
