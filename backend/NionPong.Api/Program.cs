@@ -64,6 +64,7 @@ app.MapPost("/api/hits", async (CreateHitRequest? req, AppDbContext db, IHubCont
 });
 
 app.MapHub<HitsHub>("/hubs/hits");
+app.MapPlayerEndpoints();
 app.MapGameEndpoints();
 app.MapGameModeEndpoints();
 

@@ -1,0 +1,76 @@
+:host {
+  display: block;
+}
+
+.tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  width: 100%;
+  aspect-ratio: 1 / 1.04;
+  padding: 8px;
+  border-radius: 28px;
+  border: 1px solid #ffffff17;
+  background: #ffffff0a;
+  color: var(--cream);
+  font: inherit;
+  cursor: pointer;
+  transition:
+    transform 0.25s var(--ease),
+    background 0.25s,
+    box-shadow 0.25s,
+    border-color 0.25s;
+}
+
+.tile:hover {
+  transform: translateY(-4px);
+  background: #ffffff14;
+}
+
+.tile:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.tile.on {
+  border-color: var(--coral);
+  background: color-mix(in srgb, var(--coral) 12%, transparent);
+  box-shadow:
+    0 0 0 3px #ff6b4a33,
+    0 20px 40px -18px var(--coral);
+}
+
+app-player-avatar {
+  --player-avatar-size: 4.25rem;
+  --player-avatar-font: 700 1.5rem/1 'Poppins', sans-serif;
+  margin-bottom: 10px;
+}
+
+.nm {
+  max-width: 100%;
+  padding-inline: 8px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+small {
+  color: var(--muted-on-ink);
+  font-size: 13px;
+}
+
+@media (max-width: 860px) {
+  app-player-avatar {
+    --player-avatar-size: 3.4rem;
+    --player-avatar-font: 700 1.2rem/1 'Poppins', sans-serif;
+    margin-bottom: 6px;
+  }
+
+  .nm {
+    font-size: 14px;
+  }
+}

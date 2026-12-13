@@ -1,0 +1,16 @@
+<img [src]="'assets/games/' + mode().image" alt="" />
+<div>
+  <b>{{ mode().name }}</b>
+  @if (best(); as b) {
+    <span
+      ><strong>{{ b.best }}</strong> {{ b.unit }}</span
+    >
+  } @else {
+    <span>{{ played() ? 'No 1-minute game yet' : 'Not played yet' }}</span>
+  }
+</div>
+@if (best(); as b) {
+  <em class="rank" [class.top]="b.rank === 1">{{ rank() }}</em>
+} @else {
+  <a class="rank try" [routerLink]="route()" [queryParams]="{ player: playerId() }">{{ rank() }}</a>
+}

@@ -2,7 +2,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom, Observable, startWith, Subject, switchMap } from 'rxjs';
-import { Player } from '../shared/api';
+import { PlayerSummary } from '../shared/api';
 import { errorMessage } from '../shared/error-message';
 import { PlayerApi } from '../shared/player-api';
 import { reportError } from '../shared/report-error';
@@ -20,7 +20,7 @@ export class PlayerRoster {
       startWith(undefined),
       switchMap(() => this.api.list().pipe(reportError((e) => this.fail(e)))),
     ),
-    { initialValue: [] as Player[] },
+    { initialValue: [] as PlayerSummary[] },
   );
 
   add(name: string): Promise<boolean> {

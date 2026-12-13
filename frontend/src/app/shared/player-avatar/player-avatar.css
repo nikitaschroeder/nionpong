@@ -1,12 +1,23 @@
+/* A 3D ball in the colour --c. Every offset is a share of the size, so the look scales. */
 .player-avatar {
+  --s: var(--player-avatar-size, 2.75rem);
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  width: var(--player-avatar-size, 2.75rem);
-  height: var(--player-avatar-size, 2.75rem);
+  width: var(--s);
+  height: var(--s);
   border-radius: 50%;
-  box-shadow: var(--app-card-shadow);
+  background: radial-gradient(
+    circle at 34% 28%,
+    color-mix(in srgb, var(--c) 50%, #fff),
+    var(--c) 55%,
+    color-mix(in srgb, var(--c) 65%, #000)
+  );
+  box-shadow:
+    inset calc(var(--s) * -0.07) calc(var(--s) * -0.1) calc(var(--s) * 0.18) #0004,
+    0 calc(var(--s) * 0.2) calc(var(--s) * 0.39) calc(var(--s) * -0.13) var(--c);
   font: var(--player-avatar-font, var(--mat-sys-title-medium));
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -17,7 +28,21 @@
   --player-avatar-font: var(--mat-sys-label-small);
 }
 
-:host([data-size='xl']) {
-  --player-avatar-size: 6rem;
-  --player-avatar-font: var(--mat-sys-headline-medium);
+:host([data-size='xxl']) {
+  --player-avatar-size: 9.5rem;
+  --player-avatar-font: 700 3.1rem/1 'Poppins', sans-serif;
+}
+
+/* The floor shadow of the big ball. */
+:host([data-size='xxl']) .player-avatar::after {
+  content: '';
+  position: absolute;
+  bottom: -2rem;
+  left: 15%;
+  right: 15%;
+  height: 1.25rem;
+  border-radius: 50%;
+  background: #000;
+  filter: blur(10px);
+  opacity: 0.5;
 }

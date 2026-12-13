@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
 import { vi } from 'vitest';
-import { PlayerCard } from './player-card';
+import { RenameForm } from './rename-form';
 
-describe('PlayerCard', () => {
+describe('RenameForm', () => {
   async function setup() {
-    const fixture = TestBed.createComponent(PlayerCard);
-    fixture.componentRef.setInput('player', { id: 1, name: 'Ann' });
+    const fixture = TestBed.createComponent(RenameForm);
+    fixture.componentRef.setInput('name', 'Ann');
     const renamed = vi.spyOn(fixture.componentInstance.renamed, 'emit');
     await fixture.whenStable();
     const page = fixture.nativeElement as HTMLElement;
@@ -25,11 +25,11 @@ describe('PlayerCard', () => {
     button.click();
     expect(renamed).toHaveBeenCalledWith('Anna');
     // Until the name changes (the save may fail), the form keeps what was typed.
-    fixture.componentRef.setInput('player', { id: 1, name: 'Ann' });
+    fixture.componentRef.setInput('name', 'Ann');
     await fixture.whenStable();
     expect(page.querySelector('input')!.value).toBe('Anna');
 
-    fixture.componentRef.setInput('player', { id: 1, name: 'Anna' });
+    fixture.componentRef.setInput('name', 'Anna');
     await fixture.whenStable();
     expect(page.querySelector('input')).toBeNull();
   });
@@ -46,7 +46,7 @@ describe('PlayerCard', () => {
     const { fixture, page, input } = await setup();
     const edit = page.querySelector<HTMLButtonElement>('button[aria-label^="Edit"]')!;
     input.focus();
-    fixture.componentRef.setInput('player', { id: 1, name: 'Anna' });
+    fixture.componentRef.setInput('name', 'Anna');
     await fixture.whenStable();
     expect(document.activeElement).toBe(edit);
 
@@ -54,7 +54,7 @@ describe('PlayerCard', () => {
     await fixture.whenStable();
     const outside = document.body.appendChild(document.createElement('input'));
     outside.focus();
-    fixture.componentRef.setInput('player', { id: 1, name: 'Anne' });
+    fixture.componentRef.setInput('name', 'Anne');
     await fixture.whenStable();
     expect(document.activeElement).toBe(outside);
     outside.remove();

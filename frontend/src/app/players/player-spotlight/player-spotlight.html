@@ -1,0 +1,23 @@
+<app-player-avatar size="xxl" [name]="player().name" />
+<app-rename-form [name]="player().name" (renamed)="renamed.emit($event)" />
+@if (failed()) {
+  <p class="error" role="alert">Could not load stats.</p>
+} @else if (stats()) {
+  <p class="sum">{{ summary() }}</p>
+  <h3 class="bt">Personal bests</h3>
+  <ul class="bests">
+    @for (mode of modes(); track mode.name; let i = $index) {
+      <li
+        app-personal-best-row
+        [style.--i]="i"
+        [mode]="mode"
+        [best]="bestOf(mode)"
+        [played]="hasUnrankedGames(mode)"
+        [playerId]="player().id"
+      ></li>
+    }
+  </ul>
+}
+<a class="play" routerLink="/play/timed" [queryParams]="{ player: player().id }"
+  >Play as {{ firstName() }}</a
+>

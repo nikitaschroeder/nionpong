@@ -1,0 +1,16 @@
+<ul aria-label="Players">
+  @for (p of players(); track p.id; let i = $index) {
+    <li [style.--i]="i">
+      <app-player-tile
+        [player]="p"
+        [selected]="p.id === selectedId()"
+        (picked)="picked.emit(p.id)"
+      />
+    </li>
+  }
+  <li class="new" [style.--i]="players().length">
+    <span class="plus" aria-hidden="true"><mat-icon svgIcon="add" /></span>
+    <h2>New player</h2>
+    <app-new-player-form [(name)]="newName" (added)="added.emit($event)" />
+  </li>
+</ul>

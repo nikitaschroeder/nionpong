@@ -1,0 +1,29 @@
+<div class="who">
+  <h2>{{ name() }}</h2>
+  <button
+    #editButton
+    matIconButton
+    class="edit"
+    type="button"
+    [attr.aria-label]="'Edit ' + name()"
+    [attr.aria-expanded]="editing()"
+    (click)="editing.set(!editing())"
+  >
+    <mat-icon svgIcon="edit" aria-hidden="true" />
+  </button>
+</div>
+@if (editing()) {
+  <form #form (submit)="$event.preventDefault(); rename(field.value)">
+    <mat-form-field appearance="outline" subscriptSizing="dynamic">
+      <input
+        matInput
+        #field
+        [value]="name()"
+        [attr.aria-label]="'Name of ' + name()"
+        required
+        maxlength="50"
+      />
+    </mat-form-field>
+    <button matButton="outlined" type="submit">Rename</button>
+  </form>
+}

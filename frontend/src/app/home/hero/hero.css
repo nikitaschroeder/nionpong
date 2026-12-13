@@ -18,7 +18,7 @@
   background:
     radial-gradient(55% 35% at 50% 98%, #ff7a3a55, transparent 70%),
     radial-gradient(60% 55% at 50% 58%, #3d53d080, transparent 72%),
-    linear-gradient(#090d30, #121a58 62%, #0b1038);
+    var(--stage-ink);
 }
 
 h1 {

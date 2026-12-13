@@ -1,6 +1,6 @@
 import { Component, inject } from '@angular/core';
+import { GameModes } from '../shared/game-modes';
 import { GamePicker } from './game-picker/game-picker';
-import { GameModes } from './game-modes';
 import { Hero } from './hero/hero';
 import { HomeLeaderboard } from './home-leaderboard';
 import { Podium } from './podium/podium';
@@ -14,6 +14,7 @@ import { ScoreTicker } from './score-ticker/score-ticker';
   providers: [GameModes, RunningGame, HomeLeaderboard],
   templateUrl: './home.html',
   styleUrl: './home.css',
+  host: { class: 'full-bleed' },
 })
 export class Home {
   protected readonly gameModes = inject(GameModes);

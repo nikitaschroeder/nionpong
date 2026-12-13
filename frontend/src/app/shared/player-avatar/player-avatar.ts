@@ -8,6 +8,11 @@ const PALETTES = [
   { bg: '#22C55E', fg: '#FFFFFF' },
 ];
 
+// The colour of a name, also used to tint the panel around a big ball.
+export function avatarColor(name: string): string {
+  return PALETTES[hashString(name) % PALETTES.length].bg;
+}
+
 function hashString(value: string): number {
   let hash = 0;
   for (let i = 0; i < value.length; i++) {
@@ -26,7 +31,7 @@ function hashString(value: string): number {
 })
 export class PlayerAvatar {
   readonly name = input.required<string>();
-  readonly size = input<'xs' | 'md' | 'xl'>('md');
+  readonly size = input<'xs' | 'md' | 'xxl'>('md');
 
   protected readonly initials = computed(() => {
     const parts = this.name().trim().split(/\s+/).filter(Boolean);

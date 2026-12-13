@@ -12,6 +12,25 @@
   --app-on-success-container: #15803d;
   --app-warning-container: #fef3c7;
   --app-on-warning-container: #b45309;
+  /* Palette shared by the dark stage pages (home, players). */
+  --ink: #0b1038;
+  --indigo: #4b61d1;
+  --coral: #ff6b4a;
+  --amber: #ffb21e;
+  --cream: #fff4e4;
+  --muted-on-ink: #aab3e8;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --stage-ink: linear-gradient(#090d30, #121a58 62%, #0b1038);
+  --film-grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Full bleed: cancels the padding of <main> so a page can sit under the navbar. */
+.full-bleed {
+  display: block;
+  margin: calc(var(--main-pad-top) * -1) calc(var(--main-pad-x) * -1)
+    calc(var(--main-pad-bottom) * -1);
+  /* clip, never hidden: hidden would break a sticky child. */
+  overflow-x: clip;
 }
 
 h1,
@@ -117,4 +136,12 @@ form {
 .error {
   color: var(--mat-sys-error);
   text-align: center;
+}
+
+/* Pseudo-elements of a view transition cannot be styled from a component. */
+@media (prefers-reduced-motion: no-preference) {
+  ::view-transition-group(*) {
+    animation-duration: 0.45s;
+    animation-timing-function: var(--ease);
+  }
 }

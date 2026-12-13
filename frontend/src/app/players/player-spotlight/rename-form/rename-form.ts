@@ -1,6 +1,5 @@
 import {
   Component,
-  computed,
   effect,
   ElementRef,
   input,
@@ -8,25 +7,20 @@ import {
   output,
   viewChild,
 } from '@angular/core';
-import { MatButton, MatIconButton } from '@angular/material/button';
+import { MatIconButton, MatButton } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
-import { Player } from '../../shared/api';
-import { PlayerAvatar } from '../../shared/player-avatar/player-avatar';
 
+// The name of a player with a button that opens a form to change it.
 @Component({
-  // On the li itself, so the list keeps only li children.
-  selector: 'li[app-player-card]',
-  imports: [MatButton, MatIcon, MatIconButton, MatInputModule, PlayerAvatar],
-  templateUrl: './player-card.html',
-  styleUrl: './player-card.css',
-  host: { class: 'surface-card' },
+  selector: 'app-rename-form',
+  imports: [MatButton, MatIcon, MatIconButton, MatInputModule],
+  templateUrl: './rename-form.html',
+  styleUrl: './rename-form.css',
 })
-export class PlayerCard {
-  readonly player = input.required<Player>();
+export class RenameForm {
+  readonly name = input.required<string>();
   readonly renamed = output<string>();
-  // A string, so that a reloaded list with the same name leaves the open form alone.
-  private readonly name = computed(() => this.player().name);
   // Stays open until a changed name is saved, so a failed rename keeps what was typed.
   protected readonly editing = linkedSignal({ source: this.name, computation: () => false });
   private readonly editButton = viewChild.required('editButton', { read: ElementRef });
@@ -45,6 +39,6 @@ export class PlayerCard {
   protected rename(name: string): void {
     this.renamed.emit(name);
     // The server trims, so this name changes nothing and would never close the form.
-    if (name.trim() === this.player().name) this.editing.set(false);
+    if (name.trim() === this.name()) this.editing.set(false);
   }
 }

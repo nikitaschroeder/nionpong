@@ -1,13 +1,13 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { Player } from './api';
+import { PlayerSummary } from './api';
 
 @Injectable({ providedIn: 'root' })
 export class PlayerApi {
   private readonly http = inject(HttpClient);
 
   list() {
-    return this.http.get<Player[]>('/api/players');
+    return this.http.get<PlayerSummary[]>('/api/players');
   }
 
   add(name: string) {

@@ -1,0 +1,11 @@
+<button
+  type="button"
+  class="tile"
+  [class.on]="selected()"
+  [attr.aria-pressed]="selected()"
+  (click)="picked.emit()"
+>
+  <app-player-avatar [name]="player().name" />
+  <span class="nm">{{ player().name }}</span>
+  <small>{{ games() }}</small>
+</button>

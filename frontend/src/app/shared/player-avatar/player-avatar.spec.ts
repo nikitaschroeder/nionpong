@@ -19,8 +19,8 @@ describe('PlayerAvatar', () => {
   });
 
   it('gives a name the same colour every time', async () => {
-    const first = (await render('Ann')).style.backgroundColor;
+    const first = (await render('Ann')).style.getPropertyValue('--c');
     expect(first).not.toBe('');
-    expect((await render('Ann')).style.backgroundColor).toBe(first);
+    expect((await render('Ann')).style.getPropertyValue('--c')).toBe(first);
   });
 });

@@ -3,6 +3,25 @@ export interface Player {
   name: string;
 }
 
+export interface PlayerSummary extends Player {
+  games: number;
+}
+
+export interface PersonalBest {
+  mode: string;
+  best: number;
+  unit: string;
+  rank: number;
+  rankedPlayers: number;
+}
+
+export interface PlayerStats {
+  games: number;
+  // ISO date in UTC, null before the first saved game.
+  lastPlayed: string | null;
+  bests: PersonalBest[];
+}
+
 export interface GameState {
   id: number;
   playerName: string;

@@ -1,0 +1,99 @@
+:host {
+  display: block;
+}
+
+ul {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(148px, 1fr));
+  gap: 14px;
+  list-style: none;
+}
+
+.new {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  aspect-ratio: 1 / 1.04;
+  padding: 16px;
+  border-radius: 28px;
+  border: 1.5px dashed #ffffff40;
+  color: var(--cream);
+}
+
+.plus {
+  display: grid;
+  place-items: center;
+  width: 58px;
+  height: 58px;
+  border-radius: 50%;
+  background: #ffffff14;
+}
+
+h2 {
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0;
+  color: inherit;
+}
+
+app-new-player-form {
+  align-self: stretch;
+  /* The form of Material on a dark tile. */
+  --mat-form-field-outlined-input-text-color: var(--cream);
+  --mat-form-field-outlined-label-text-color: var(--muted-on-ink);
+  --mat-form-field-outlined-hover-label-text-color: var(--cream);
+  --mat-form-field-outlined-focus-label-text-color: var(--amber);
+  --mat-form-field-outlined-outline-color: #ffffff40;
+  --mat-form-field-outlined-hover-outline-color: #ffffff80;
+  --mat-form-field-outlined-focus-outline-color: var(--amber);
+  --mat-form-field-outlined-caret-color: var(--amber);
+  --mat-button-filled-container-color: var(--cream);
+  --mat-button-filled-label-text-color: var(--ink);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  li {
+    animation: pop 0.6s var(--ease) both;
+    animation-delay: calc(var(--i) * 45ms + 0.2s);
+  }
+}
+
+@keyframes pop {
+  from {
+    opacity: 0;
+    transform: scale(0.85) translateY(20px);
+  }
+}
+
+/* Phone: one sideways-scrolling strip. */
+@media (max-width: 860px) {
+  ul {
+    display: flex;
+    gap: 10px;
+    margin-inline: -16px;
+    padding: 4px 16px 12px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scrollbar-width: none;
+  }
+
+  li {
+    flex: none;
+    width: 112px;
+    scroll-snap-align: start;
+  }
+
+  /* Wider than the others, so the form to add a player still fits. */
+  li.new {
+    width: 14rem;
+    gap: 8px;
+    padding: 10px;
+  }
+
+  .plus {
+    width: 48px;
+    height: 48px;
+  }
+}

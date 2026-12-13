@@ -1,0 +1,53 @@
+:host {
+  position: relative;
+  display: block;
+}
+
+.who {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+}
+
+h2 {
+  min-width: 0;
+  font-size: 2.4rem;
+  letter-spacing: -0.035em;
+  line-height: 1.1;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+
+.edit {
+  flex: none;
+  color: inherit;
+  background: #ffffff1a;
+  --mat-icon-button-container-shape: 50%;
+}
+
+.edit:hover {
+  background: #ffffff33;
+}
+
+form {
+  color: var(--cream);
+  --mat-form-field-outlined-input-text-color: var(--cream);
+  --mat-form-field-outlined-outline-color: #ffffff40;
+  --mat-form-field-outlined-hover-outline-color: #ffffff80;
+  --mat-form-field-outlined-focus-outline-color: var(--amber);
+  --mat-form-field-outlined-caret-color: var(--amber);
+  --mat-button-outlined-label-text-color: var(--cream);
+  --mat-button-outlined-outline-color: #ffffff40;
+}
+
+form,
+mat-form-field {
+  width: 100%;
+}
+
+@media (max-width: 600px) {
+  h2 {
+    font-size: 1.9rem;
+  }
+}

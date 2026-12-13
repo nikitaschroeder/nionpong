@@ -2,6 +2,7 @@ import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
 import { HubConnection } from '@microsoft/signalr';
+import { provideRouter, Router } from '@angular/router';
 import { MockInstance, vi } from 'vitest';
 import { Timed } from './timed';
 
@@ -14,7 +15,11 @@ beforeEach(() => {
   on = vi.spyOn(HubConnection.prototype, 'on');
   vi.spyOn(HubConnection.prototype, 'start').mockReturnValue(new Promise<void>(() => {}));
   TestBed.configureTestingModule({
-    providers: [provideHttpClient(), provideHttpClientTesting()],
+    providers: [
+      provideHttpClient(),
+      provideHttpClientTesting(),
+      provideRouter([{ path: '**', children: [] }]),
+    ],
   });
   http = TestBed.inject(HttpTestingController);
 });
@@ -103,6 +108,27 @@ describe('Timed', () => {
     expect(page.querySelector('.error')!.textContent).toBe('Nope');
     expect(page.querySelector('button')!.disabled).toBe(false);
   });
+});
+
+describe('Timed player', () => {
+  async function selectedWith(url: string) {
+    await TestBed.inject(Router).navigateByUrl(url);
+    const { page, settle } = setup(null);
+    lobby();
+    await settle();
+    return page.querySelector('.mat-mdc-select-value-text')?.textContent?.trim() ?? '';
+  }
+
+  it('preselects the player of the ?player= link', async () => {
+    expect(await selectedWith('/play/timed?player=1')).toBe('Ann');
+  });
+
+  it.each(['/play/timed', '/play/timed?player=9', '/play/timed?player=x'])(
+    'preselects nobody for %s',
+    async (url) => {
+      expect(await selectedWith(url)).toBe('');
+    },
+  );
 });
 
 describe('Timed cups', () => {
