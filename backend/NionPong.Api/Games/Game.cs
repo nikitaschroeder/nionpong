@@ -1,3 +1,5 @@
+using NionPong.Api.GameModes;
+
 namespace NionPong.Api;
 
 public class Game
@@ -5,12 +7,19 @@ public class Game
     public int Id { get; set; }
     public int PlayerId { get; set; }
     public Player Player { get; set; } = null!;
-    public int Minutes { get; set; }
+    public string Mode { get; set; } = TimedGameMode.ModeName;
+    // Timed only.
+    public int? Minutes { get; set; }
     public DateTime StartedAt { get; set; }
+    // Survival only: moves with every hit.
+    public DateTime? EndsAt { get; set; }
     public DateTime? EndedAt { get; set; }
     public int? HitCount { get; set; }
+    // Survival only.
+    public int? SurvivedSeconds { get; set; }
     // True while running, null once saved.
     public bool? Open { get; set; }
 
-    public DateTime Deadline => StartedAt.AddMinutes(Minutes);
+    // Timed only.
+    public DateTime Deadline => StartedAt.AddMinutes(Minutes!.Value);
 }

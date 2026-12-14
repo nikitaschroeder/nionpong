@@ -24,10 +24,12 @@ public class GameModeTests : IDisposable
     }
 
     [Fact]
-    public async Task Production_offers_only_the_timed_mode()
+    public async Task Production_offers_the_timed_and_survival_modes()
     {
-        var mode = Assert.Single(await Modes("Production"));
-        Assert.Equal(new("Timed", "Hit as many cups as you can in the time.", "timed.svg"), mode);
+        var modes = await Modes("Production");
+        Assert.Equal(["Timed", "Survival"], modes.Select(m => m.Name));
+        Assert.Equal(new("Timed", "Hit as many cups as you can in the time.", "timed.svg"), modes[0]);
+        Assert.Equal("survival.svg", modes[1].Image);
     }
 
     [Fact]
@@ -35,7 +37,7 @@ public class GameModeTests : IDisposable
     {
         var names = (await Modes("Development")).Select(m => m.Name).ToList();
 
-        Assert.Equal(["Timed", "Dummy-A", "Dummy-B", "Dummy-C"], names);
+        Assert.Equal(["Timed", "Survival", "Dummy-A", "Dummy-B", "Dummy-C"], names);
         Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         // A name is part of the URL.
         Assert.All(names, n => Assert.Matches("^[A-Za-z0-9-]+$", n));

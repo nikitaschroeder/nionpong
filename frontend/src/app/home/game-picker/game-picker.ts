@@ -14,11 +14,16 @@ export class GamePicker {
   readonly modes = input.required<GameMode[]>();
   readonly failed = input.required<boolean>();
 
-  // Timed is the real game, every other mode is for testing the box.
-  protected readonly timed = computed(() => this.modes().find((mode) => isTimed(mode)));
-  protected readonly tests = computed(() => this.modes().filter((mode) => !isTimed(mode)));
+  // Timed is the big card, Survival the other real game, every other mode is for testing the box.
+  protected readonly timed = computed(() => this.modes().find((mode) => isMode(mode, 'timed')));
+  protected readonly survival = computed(() =>
+    this.modes().find((mode) => isMode(mode, 'survival')),
+  );
+  protected readonly tests = computed(() =>
+    this.modes().filter((mode) => !isMode(mode, 'timed') && !isMode(mode, 'survival')),
+  );
 }
 
-function isTimed(mode: GameMode) {
-  return mode.name.toLowerCase() === 'timed';
+function isMode(mode: GameMode, name: string) {
+  return mode.name.toLowerCase() === name;
 }

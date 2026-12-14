@@ -11,13 +11,13 @@ describe('HomeLeaderboard', () => {
     });
     const leaderboard = TestBed.inject(HomeLeaderboard);
     TestBed.tick();
-    const request = TestBed.inject(HttpTestingController).expectOne('/api/leaderboard');
+    const request = TestBed.inject(HttpTestingController).expectOne('/api/leaderboard/timed');
     return { leaderboard, request, settle: () => TestBed.inject(ApplicationRef).whenStable() };
   }
 
   it('lists the entries of the server', async () => {
     const { leaderboard, request, settle } = setup();
-    const entries = [{ playerId: 1, playerName: 'Alex', hits: 14 }];
+    const entries = [{ playerId: 1, playerName: 'Alex', score: 14 }];
     expect(leaderboard.entries()).toEqual([]);
 
     request.flush(entries);

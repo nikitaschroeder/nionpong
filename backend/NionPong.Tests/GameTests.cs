@@ -1,6 +1,8 @@
 using System.Net;
 using System.Net.Http.Json;
+using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using NionPong.Api;
 
@@ -34,7 +36,7 @@ public class GameEndpointTests : IDisposable
 
     private async Task<GameState> Start(int playerId, int minutes = 1)
     {
-        var res = await _client.PostAsJsonAsync("/api/games", new { playerId, minutes });
+        var res = await _client.PostAsJsonAsync("/api/games", new { playerId, mode = "timed", minutes });
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
         return (await res.Content.ReadFromJsonAsync<GameState>())!;
     }
@@ -44,8 +46,8 @@ public class GameEndpointTests : IDisposable
 
     private Task<GameState?> Current() => _client.GetFromJsonAsync<GameState>("/api/games/current");
 
-    private Task<List<LeaderboardEntry>?> Leaderboard() =>
-        _client.GetFromJsonAsync<List<LeaderboardEntry>>("/api/leaderboard");
+    private Task<List<LeaderboardEntry>?> Leaderboard(string mode = "timed") =>
+        _client.GetFromJsonAsync<List<LeaderboardEntry>>($"/api/leaderboard/{mode}");
 
     private async Task WithDb(Func<AppDbContext, Task> action)
     {
@@ -91,10 +93,13 @@ public class GameEndpointTests : IDisposable
 
     [Theory]
     [InlineData("{}")]
-    [InlineData("{\"playerId\":1,\"minutes\":0}")]
-    [InlineData("{\"playerId\":1,\"minutes\":1.5}")]
-    [InlineData("{\"playerId\":1,\"minutes\":100000000}")]
-    [InlineData("{\"playerId\":999,\"minutes\":1}")]
+    [InlineData("{\"playerId\":1,\"minutes\":1}")]
+    [InlineData("{\"playerId\":1,\"mode\":\"chess\",\"minutes\":1}")]
+    [InlineData("{\"playerId\":1,\"mode\":\"timed\",\"minutes\":0}")]
+    [InlineData("{\"playerId\":1,\"mode\":\"timed\",\"minutes\":1.5}")]
+    [InlineData("{\"playerId\":1,\"mode\":\"timed\",\"minutes\":100000000}")]
+    [InlineData("{\"playerId\":999,\"mode\":\"timed\",\"minutes\":1}")]
+    [InlineData("{\"playerId\":999,\"mode\":\"survival\"}")]
     public async Task Start_rejects_bad_input(string json)
     {
         await AddPlayer("Bob");
@@ -110,7 +115,7 @@ public class GameEndpointTests : IDisposable
         Assert.Equal(HttpStatusCode.NoContent, (await _client.GetAsync("/api/games/current")).StatusCode);
         var game = await Start(bob);
 
-        var second = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, minutes = 1 });
+        var second = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "timed", minutes = 1 });
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
         Assert.Equal(game.Id, (await Current())!.Id);
     }
@@ -144,7 +149,7 @@ public class GameEndpointTests : IDisposable
         await _client.PostAsJsonAsync("/api/hits", new { cupId = 1 });
         Assert.Equal(HttpStatusCode.NoContent, (await End(game.Id, true)).StatusCode);
 
-        Assert.Equal(2, Assert.Single((await Leaderboard())!).Hits);
+        Assert.Equal(2, Assert.Single((await Leaderboard())!).Score);
         Assert.Equal(HttpStatusCode.NotFound, (await End(game.Id, true)).StatusCode);
     }
 
@@ -167,6 +172,27 @@ public class GameEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task Ending_a_timed_game_tells_the_clients()
+    {
+        var ended = new TaskCompletionSource();
+        var conn = new HubConnectionBuilder()
+            .WithUrl("http://localhost/hubs/hits", o =>
+            {
+                o.Transports = HttpTransportType.LongPolling;
+                o.HttpMessageHandlerFactory = _ => _factory.Server.CreateHandler();
+            })
+            .Build();
+        conn.On<System.Text.Json.JsonElement>("GameEnded", _ => ended.TrySetResult());
+        await conn.StartAsync();
+        var game = await Start(await AddPlayer("Bob"));
+
+        await End(game.Id, false);
+
+        await ended.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await conn.DisposeAsync();
+    }
+
+    [Fact]
     public async Task Leaderboard_shows_best_per_player_from_one_minute_games_only()
     {
         var bob = await AddPlayer("Bob");
@@ -178,10 +204,44 @@ public class GameEndpointTests : IDisposable
         await PlayFinished(alice, 9, minutes: 2);
 
         Assert.Equal([new(bob, "Bob", 5), new(alice, "Alice", 3)], (await Leaderboard())!);
+        Assert.Empty((await Leaderboard("survival"))!);
+        Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync("/api/leaderboard/chess")).StatusCode);
         await WithDb(db =>
         {
             Assert.Equal(5, db.Games.Count());
             return Task.CompletedTask;
         });
+    }
+
+    private async Task<GameState> StartSurvival(int playerId)
+    {
+        var res = await _client.PostAsJsonAsync("/api/games", new { playerId, mode = "Survival", minutes = 7 });
+        Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        return (await res.Content.ReadFromJsonAsync<GameState>())!;
+    }
+
+    [Fact]
+    public async Task Survival_game_has_no_minutes_a_red_cup_and_blocks_other_games()
+    {
+        var bob = await AddPlayer("Bob");
+        var game = await StartSurvival(bob);
+
+        Assert.Equal(("Survival", (int?)null), (game.Mode, game.Minutes));
+        Assert.InRange(game.RemainingMs, 29_000, 30_000);
+
+        // The runner picks the red cup shortly after the start.
+        GameState? state = null;
+        for (var i = 0; i < 100 && state?.RedCup is null; i++)
+        {
+            await Task.Delay(20);
+            state = await Current();
+        }
+        Assert.InRange(state!.RedCup!.Value, 1, 6);
+
+        var timed = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "timed", minutes = 1 });
+        Assert.Equal(HttpStatusCode.Conflict, timed.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await End(game.Id, true)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await End(game.Id, false)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _client.GetAsync("/api/games/current")).StatusCode);
     }
 }

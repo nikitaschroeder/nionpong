@@ -4,7 +4,7 @@ import { LeaderboardEntry } from '../shared/api';
 
 @Injectable()
 export class HomeLeaderboard {
-  private readonly request = httpResource<LeaderboardEntry[]>(() => '/api/leaderboard');
+  private readonly request = httpResource<LeaderboardEntry[]>(() => '/api/leaderboard/timed');
 
   // value() throws after a failed request, hence the guard.
   readonly entries = computed(() => (this.request.hasValue() ? this.request.value() : []));

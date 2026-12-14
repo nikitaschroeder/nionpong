@@ -1,0 +1,46 @@
+<div class="game app-card">
+  <div class="head">
+    @if (!showTimeUp()) {
+      <p class="chip"><span class="dot" aria-hidden="true"></span>Game running</p>
+    }
+
+    <div class="player">
+      <app-player-avatar [name]="game().playerName" />
+      <h2>{{ game().playerName }}</h2>
+    </div>
+  </div>
+
+  @if (showTimeUp()) {
+    <p class="chip time-up">Time up!</p>
+  } @else {
+    <p class="clock numeric-tabular" role="timer">{{ clock() }}</p>
+  }
+
+  <div class="extra"><ng-content /></div>
+
+  @if (!showTimeUp() && progress() !== null) {
+    <div class="progress" aria-hidden="true">
+      <div class="progress-fill" [style.width.%]="progress()"></div>
+    </div>
+  }
+
+  <app-hit-count [hits]="game().hits" />
+
+  <div class="actions">
+    <button matButton="filled" type="button" [disabled]="busy()" (click)="ended.emit()">
+      @if (showTimeUp()) {
+        <mat-icon svgIcon="check" aria-hidden="true" />
+      }
+      {{ discardOnly() ? 'Discard game' : 'End game' }}
+    </button>
+    <p class="hint">
+      @if (discardOnly()) {
+        The game saves itself when the time runs out.
+      } @else {
+        {{
+          timeUp() ? 'End game saves the result.' : 'Ending before time is up discards the game.'
+        }}
+      }
+    </p>
+  </div>
+</div>

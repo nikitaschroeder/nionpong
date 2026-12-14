@@ -28,3 +28,7 @@ These apply to all new code and to any code you change.
 
 - Group by feature. Keep endpoints, business logic, data access and models in
   separate classes and files; `Program.cs` only wires things up.
+- Name services `I{Noun}{Verb}Service` (e.g. `ICupLightUpService`), each with a
+  single `Invoke` method that does one thing. A second action is a second
+  service, so every caller depends only on what it uses and tests can fake
+  each action on its own.

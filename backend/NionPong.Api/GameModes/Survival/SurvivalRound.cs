@@ -1,0 +1,9 @@
+namespace NionPong.Api.GameModes.Survival;
+
+// The runner's view of the running game.
+public class SurvivalRound(int gameId, DateTime endsAt, DateTime nextMoveAt)
+{
+    public int GameId { get; } = gameId;
+    public DateTime EndsAt { get; set; } = endsAt;
+    public DateTime NextMoveAt { get; set; } = nextMoveAt;
+}

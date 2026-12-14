@@ -17,11 +17,11 @@ export class Podium {
 
   // Rank order in the DOM; the CSS puts the best in the middle column.
   protected readonly bars = computed(() => {
-    const best = this.entries()[0]?.hits || 1;
+    const best = this.entries()[0]?.score || 1;
     return this.entries()
       .slice(0, 3)
       .map((entry, index) => {
-        const percent = Math.max(MIN_BAR_PERCENT, Math.round((entry.hits / best) * 100));
+        const percent = Math.max(MIN_BAR_PERCENT, Math.round((entry.score / best) * 100));
         return { entry, rank: index + 1, percent };
       });
   });

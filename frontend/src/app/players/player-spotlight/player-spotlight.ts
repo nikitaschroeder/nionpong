@@ -31,9 +31,9 @@ export class PlayerSpotlight {
     return summaryLabel(stats.games, stats.bests.length, this.modes().length, last);
   });
 
-  // Only Timed games are saved so far, and only 1-minute ones count for a best.
+  // Played, but nothing that counts for a best (Timed: only 1-minute games count).
   protected hasUnrankedGames(mode: GameMode) {
-    return mode.name === 'Timed' && (this.stats()?.games ?? 0) > 0;
+    return this.stats()?.playedModes.includes(mode.name) ?? false;
   }
 
   protected bestOf(mode: GameMode) {

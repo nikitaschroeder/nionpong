@@ -1,9 +1,9 @@
 using Microsoft.EntityFrameworkCore;
-using Microsoft.AspNetCore.SignalR;
 using NionPong.Api;
 using NionPong.Api.Desktop;
 using NionPong.Api.Frontend;
 using NionPong.Api.GameModes;
+using NionPong.Api.GameModes.Survival;
 using NionPong.Api.Hubs;
 using NionPong.Api.Mqtt;
 
@@ -31,17 +31,11 @@ builder.Services.AddDbContext<AppDbContext>(o =>
 builder.Services.AddSignalR();
 builder.Services.AddGameModes(builder.Environment);
 
-string[] mqttMissing = [];
-if (builder.Configuration.GetValue<bool>("Mqtt:Enabled"))
-{
-    var mqtt = builder.Configuration.GetSection("Mqtt").Get<MqttOptions>()!;
-    mqttMissing = mqtt.MissingKeys();
-    if (mqttMissing.Length == 0)
-    {
-        builder.Services.Configure<MqttOptions>(builder.Configuration.GetSection("Mqtt"));
-        builder.Services.AddHostedService<MqttHitListener>();
-    }
-}
+builder.Services.AddSurvival();
+builder.Services.AddScoped<IGameStartService, GameStartService>();
+builder.Services.AddScoped<IGameEndService, GameEndService>();
+builder.Services.AddScoped<IHitRecordService, HitRecordService>();
+var mqttMissing = builder.Services.AddMqtt(builder.Configuration);
 
 var app = builder.Build();
 if (mqttMissing.Length > 0)
@@ -51,25 +45,12 @@ if (mqttMissing.Length > 0)
 using (var scope = app.Services.CreateScope())
     scope.ServiceProvider.GetRequiredService<AppDbContext>().Database.Migrate();
 
-app.MapPost("/api/hits", async (CreateHitRequest? req, AppDbContext db, IHubContext<HitsHub> hub) =>
-{
-    if (req is null || !HitValidation.IsValidCupId(req.CupId))
-        return Results.BadRequest(new { error = $"cupId must be between {HitValidation.MinCupId} and {HitValidation.MaxCupId}." });
-
-    var hit = new HitEvent { CupId = req.CupId!.Value, ReceivedAt = DateTime.UtcNow };
-    db.Hits.Add(hit);
-    await db.SaveChangesAsync();
-    await hub.Clients.All.SendAsync("HitReceived", new { cupId = hit.CupId, receivedAt = hit.ReceivedAt });
-    return Results.Created($"/api/hits/{hit.Id}", hit);
-});
-
 app.MapHub<HitsHub>("/hubs/hits");
 app.MapPlayerEndpoints();
 app.MapGameEndpoints();
+app.MapLeaderboardEndpoints();
+app.MapHitEndpoints();
 app.MapGameModeEndpoints();
-
-app.MapGet("/api/hits", async (AppDbContext db) =>
-    await db.Hits.OrderByDescending(h => h.Id).Take(100).ToListAsync());
 
 app.MapFrontend();
 

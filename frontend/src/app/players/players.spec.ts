@@ -63,7 +63,9 @@ describe('Players', () => {
     http.expectOne('/api/game-modes').flush([]);
     await settle();
     expect(page.querySelector('app-player-spotlight h2')!.textContent).toBe('Ann');
-    http.expectOne('/api/players/1/stats').flush({ games: 0, lastPlayed: null, bests: [] });
+    http
+      .expectOne('/api/players/1/stats')
+      .flush({ games: 0, lastPlayed: null, bests: [], playedModes: [] });
 
     page.querySelectorAll<HTMLButtonElement>('app-player-tile button')[1].click();
     await settle();

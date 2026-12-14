@@ -1,0 +1,10 @@
+.card {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--app-space) * 3);
+}
+
+a {
+  color: var(--mat-sys-primary);
+  font-weight: 600;
+}

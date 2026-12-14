@@ -109,6 +109,10 @@ a:focus-visible {
   place-items: center;
 }
 
+img.mini {
+  object-fit: cover;
+}
+
 .mini app-cup-icon {
   width: 24px;
   filter: grayscale(1);

@@ -3,7 +3,10 @@ using System.Net.Http.Json;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.Extensions.DependencyInjection;
 using NionPong.Api;
+using NionPong.Api.GameModes.Survival;
+using NionPong.Tests.Fakes;
 
 namespace NionPong.Tests;
 
@@ -62,6 +65,21 @@ public class HitEndpointTests : IDisposable
         var res = await _factory.CreateClient().PostAsync("/api/hits",
             new StringContent(json, System.Text.Encoding.UTF8, "application/json"));
         Assert.Equal(HttpStatusCode.BadRequest, res.StatusCode);
+    }
+
+    [Fact]
+    public async Task Post_passes_the_hit_to_the_running_game()
+    {
+        var signals = new FakeSurvivalSignalSendService();
+        using var factory = _factory.WithWebHostBuilder(b =>
+            b.ConfigureServices(s => s.AddSingleton<ISurvivalSignalSendService>(signals)));
+
+        await factory.CreateClient().PostAsJsonAsync("/api/hits", new { cupId = 4 });
+
+        var signal = Assert.IsType<HitSignal>(Assert.Single(signals.Signals));
+        Assert.Equal(4, signal.CupId);
+        var hits = await factory.CreateClient().GetFromJsonAsync<List<HitEvent>>("/api/hits");
+        Assert.Equal(Assert.Single(hits!).ReceivedAt, signal.ReceivedAt);
     }
 
     [Fact]

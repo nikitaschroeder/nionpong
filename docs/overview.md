@@ -16,15 +16,15 @@ nionpong is a beer pong scoring app. Sensors under the cups detect thrown balls,
 
 ```
 Pi Zero (sensors)
-   │  MQTT publish: pong/sensor/{cupId}
+   │  MQTT publish: /hit/becher{n}
    ▼
 Mosquitto broker
-   │  MQTT subscribe: pong/sensor/#
+   │  MQTT subscribe: /hit/+
    ▼
 .NET backend  ──► game engine ──► database
-   │  SignalR (live updates)
-   ▼
-Angular frontend
+   │  │  SignalR (live updates)        │  MQTT publish: /led/becher{n} (retained)
+   ▼  ▼                                ▼
+Angular frontend                  ESP32 cup LEDs
 ```
 
 ## Key design decisions
@@ -33,13 +33,23 @@ Angular frontend
 - **Game logic lives in the backend.** Each game mode is a separate class with the same interface, so new modes can be added without changing the hardware.
 - **The home page lists the game modes.** Each mode is an `IGameMode` class (name, description, image file in `frontend/public/assets/games/`), registered in `GameModeRegistration` and served by `GET /api/game-modes`. The name is also the key. A playable mode needs its own `/play/<name>` page (name lowercased); without one, `/play/<name>` says there is no game yet.
 - **Raw hit events are stored.** Results can be recalculated later and games can be replayed for debugging.
+- **Survival rules.** The game starts with 30 s. One cup is red and moves to another cup every 5 s. Hitting any other cup adds 3 s, hitting the red cup removes 5 s, and the game ends at 0 s (the score is the seconds survived).
+- **Games and leaderboards.** `POST /api/games` takes `{ playerId, mode, minutes }` with `mode` `timed` or `survival` (`minutes` only for timed). `GET /api/leaderboard/{mode}` returns `{ playerId, playerName, score }` per player: hits for timed, seconds for survival (the old `GET /api/leaderboard` is gone).
 - **Live updates use SignalR**, not polling.
 
 ## MQTT topics
 
 | Topic | Payload | Published by |
 |---|---|---|
-| `pong/sensor/{cupId}` | Hit event (timestamp, optional sensor data) | Pi Zero |
+| `/hit/becher1` ... `/hit/becher6` | `1` (a hit on that cup) | Pi Zero |
+| `/led/becher1` ... `/led/becher6` | JSON, retained, see below | Backend |
+
+LED payloads are JSON. The ESP32 ignores messages it does not know. All cups are turned off when a game ends and when the backend starts.
+
+```json
+{"effect":"solid","color":"#FF0000","brightness":255}
+{"effect":"off"}
+```
 
 ## Planned backend modules
 

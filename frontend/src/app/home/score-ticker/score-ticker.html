@@ -6,7 +6,7 @@
           @for (item of items(); track $index) {
             <li [attr.aria-hidden]="item.decoy ? 'true' : null">
               <span
-                ><b>{{ item.entry.hits }}</b> hits {{ item.entry.playerName }}</span
+                ><b>{{ item.entry.score }}</b> hits {{ item.entry.playerName }}</span
               >
               <app-cup-icon />
             </li>

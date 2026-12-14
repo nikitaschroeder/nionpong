@@ -1,0 +1,31 @@
+<div class="surface-card standings-card">
+  @if (entries().length) {
+    <table class="standings">
+      <thead>
+        <tr>
+          <th class="label-micro standing-rank-cell" scope="col">#</th>
+          <th class="label-micro" scope="col">Player</th>
+          <th class="label-micro standing-hits-cell" scope="col">{{ heading() }}</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (entry of entries(); track entry.playerId; let i = $index) {
+          <tr [class.standing-leader]="i === 0">
+            <td>
+              <span class="standing-rank numeric-tabular">{{ i + 1 }}</span>
+            </td>
+            <td>
+              <span class="standing-player">
+                <app-player-avatar size="xs" [name]="entry.playerName" />
+                <span class="standing-name">{{ entry.playerName }}</span>
+              </span>
+            </td>
+            <td class="standing-hits standing-hits-cell numeric-tabular">{{ format(entry) }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  } @else {
+    <p>No results yet.</p>
+  }
+</div>

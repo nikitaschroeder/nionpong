@@ -26,11 +26,18 @@ namespace NionPong.Api.Migrations
                     b.Property<DateTime?>("EndedAt")
                         .HasColumnType("TEXT");
 
+                    b.Property<DateTime?>("EndsAt")
+                        .HasColumnType("TEXT");
+
                     b.Property<int?>("HitCount")
                         .HasColumnType("INTEGER");
 
-                    b.Property<int>("Minutes")
+                    b.Property<int?>("Minutes")
                         .HasColumnType("INTEGER");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .HasColumnType("TEXT");
 
                     b.Property<bool?>("Open")
                         .HasColumnType("INTEGER");
@@ -40,6 +47,9 @@ namespace NionPong.Api.Migrations
 
                     b.Property<DateTime>("StartedAt")
                         .HasColumnType("TEXT");
+
+                    b.Property<int?>("SurvivedSeconds")
+                        .HasColumnType("INTEGER");
 
                     b.HasKey("Id");
 

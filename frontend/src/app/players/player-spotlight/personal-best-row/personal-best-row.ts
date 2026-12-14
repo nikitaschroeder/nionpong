@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { GameMode, PersonalBest } from '../../../shared/api';
+import { formatScore } from '../../../shared/format-score';
 import { rankLabel } from '../../player-labels';
 
 // One game mode in the list of bests: its best result and rank, or a link to try it.
@@ -21,6 +22,10 @@ export class PersonalBestRow {
   protected readonly rank = computed(() => {
     const best = this.best();
     return rankLabel(best?.rank ?? null, best?.rankedPlayers ?? 0);
+  });
+  protected readonly score = computed(() => {
+    const best = this.best();
+    return best ? formatScore(best.best, best.unit) : '';
   });
   protected readonly route = computed(() => ['/play', this.mode().name.toLowerCase()]);
 }

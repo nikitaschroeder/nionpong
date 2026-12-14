@@ -3,7 +3,8 @@
   <b>{{ mode().name }}</b>
   @if (best(); as b) {
     <span
-      ><strong>{{ b.best }}</strong> {{ b.unit }}</span
+      ><strong>{{ score() }}</strong
+      >{{ b.unit === 'hits' ? ' hits' : '' }}</span
     >
   } @else {
     <span>{{ played() ? 'No 1-minute game yet' : 'Not played yet' }}</span>

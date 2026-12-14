@@ -22,6 +22,7 @@ describe('PlayerSpotlight', () => {
       games: 2,
       lastPlayed: new Date().toISOString(),
       bests: [{ mode: 'Timed', best: 9, unit: 'hits', rank: 2, rankedPlayers: 5 }],
+      playedModes: ['Timed'],
     });
     expect(page.querySelector('.sum')!.textContent).toBe(
       '2 games in 1 of 1 mode, last played today.',
@@ -33,7 +34,12 @@ describe('PlayerSpotlight', () => {
   });
 
   it('does not call a player with only longer games unplayed', async () => {
-    const page = await render({ games: 1, lastPlayed: new Date().toISOString(), bests: [] });
+    const page = await render({
+      games: 1,
+      lastPlayed: new Date().toISOString(),
+      bests: [],
+      playedModes: ['Timed'],
+    });
     expect(page.querySelector('li')!.textContent).toContain('No 1-minute game yet');
   });
 

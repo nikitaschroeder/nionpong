@@ -1,3 +1,5 @@
+using NionPong.Api.GameModes.Survival;
+
 namespace NionPong.Api.GameModes;
 
 public static class GameModeRegistration
@@ -6,6 +8,7 @@ public static class GameModeRegistration
     public static void AddGameModes(this IServiceCollection services, IHostEnvironment environment)
     {
         services.AddSingleton<IGameMode, TimedGameMode>();
+        services.AddSingleton<IGameMode, SurvivalGameMode>();
         if (!environment.IsDevelopment()) return;
         services.AddSingleton<IGameMode, DummyGameModeA>();
         services.AddSingleton<IGameMode, DummyGameModeB>();

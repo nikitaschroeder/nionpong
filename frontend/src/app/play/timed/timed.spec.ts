@@ -6,7 +6,15 @@ import { provideRouter, Router } from '@angular/router';
 import { MockInstance, vi } from 'vitest';
 import { Timed } from './timed';
 
-const running = { id: 7, playerName: 'Bob', minutes: 1, remainingMs: 59_500, hits: 0 };
+const running = {
+  id: 7,
+  playerName: 'Bob',
+  mode: 'Timed',
+  minutes: 1,
+  remainingMs: 59_500,
+  hits: 0,
+  redCup: null,
+};
 
 let http: HttpTestingController;
 let on: MockInstance<HubConnection['on']>;
@@ -29,7 +37,7 @@ afterEach(() => vi.restoreAllMocks());
 const current = () => http.expectOne('/api/games/current');
 const lobby = () => {
   http.expectOne('/api/players').flush([{ id: 1, name: 'Ann' }]);
-  http.expectOne('/api/leaderboard').flush([]);
+  http.expectOne('/api/leaderboard/timed').flush([]);
 };
 
 function setup(game: object | null) {
@@ -93,7 +101,11 @@ describe('Timed', () => {
     await settle();
 
     page.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
-    expect(http.expectOne('/api/games').request.body).toEqual({ playerId: 1, minutes: 3 });
+    expect(http.expectOne('/api/games').request.body).toEqual({
+      playerId: 1,
+      mode: 'timed',
+      minutes: 3,
+    });
   });
 
   it('keeps a command error after the refetch', async () => {
@@ -107,6 +119,15 @@ describe('Timed', () => {
     await settle();
     expect(page.querySelector('.error')!.textContent).toBe('Nope');
     expect(page.querySelector('button')!.disabled).toBe(false);
+  });
+});
+
+describe('Timed other game', () => {
+  it('links to the running survival game instead of the form', () => {
+    const { page } = setup({ ...running, mode: 'Survival', minutes: null, redCup: 3 });
+    expect(page.querySelector('app-other-game')!.textContent).toContain('Survival (Bob)');
+    expect(page.querySelector('app-new-game-form')).toBeNull();
+    expect(page.querySelector('app-game-card')).toBeNull();
   });
 });
 

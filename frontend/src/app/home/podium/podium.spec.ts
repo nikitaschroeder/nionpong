@@ -6,7 +6,7 @@ describe('Podium', () => {
     const fixture = TestBed.createComponent(Podium);
     fixture.componentRef.setInput(
       'entries',
-      hits.map((h, i) => ({ playerId: i, playerName: `P${i + 1}`, hits: h })),
+      hits.map((h, i) => ({ playerId: i, playerName: `P${i + 1}`, score: h })),
     );
     fixture.componentRef.setInput('failed', failed);
     await fixture.whenStable();

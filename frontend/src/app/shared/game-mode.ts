@@ -1,0 +1,8 @@
+import { InjectionToken } from '@angular/core';
+
+export const TIMED_MODE = 'timed';
+export const SURVIVAL_MODE = 'survival';
+export type GameModeKey = typeof TIMED_MODE | typeof SURVIVAL_MODE;
+
+// The mode of the page, provided by each game page.
+export const GAME_MODE = new InjectionToken<GameModeKey>('GAME_MODE');

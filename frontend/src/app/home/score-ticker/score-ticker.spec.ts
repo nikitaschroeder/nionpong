@@ -6,7 +6,7 @@ describe('ScoreTicker', () => {
     const fixture = TestBed.createComponent(ScoreTicker);
     fixture.componentRef.setInput(
       'entries',
-      hits.map((h, i) => ({ playerId: i, playerName: `P${i}`, hits: h })),
+      hits.map((h, i) => ({ playerId: i, playerName: `P${i}`, score: h })),
     );
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;

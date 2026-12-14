@@ -1,0 +1,107 @@
+import { provideHttpClient } from '@angular/common/http';
+import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
+import { TestBed } from '@angular/core/testing';
+import { HubConnection } from '@microsoft/signalr';
+import { vi } from 'vitest';
+import { GAME_MODE } from './game-mode';
+import { HitsConnection } from './hits-connection';
+import { CurrentGame } from './current-game';
+
+describe('CurrentGame', () => {
+  const running = {
+    id: 7,
+    playerName: 'Bob',
+    mode: 'Timed',
+    minutes: 1,
+    remainingMs: 500,
+    hits: 0,
+    redCup: null,
+  };
+  const url = '/api/games/current';
+
+  beforeEach(() => vi.useFakeTimers({ toFake: ['setInterval', 'clearInterval', 'performance'] }));
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.restoreAllMocks();
+  });
+
+  function setup(mode = 'timed') {
+    const on = vi.spyOn(HubConnection.prototype, 'on');
+    vi.spyOn(HubConnection.prototype, 'start').mockReturnValue(new Promise<void>(() => {}));
+    TestBed.configureTestingModule({
+      providers: [
+        provideHttpClient(),
+        provideHttpClientTesting(),
+        { provide: GAME_MODE, useValue: mode },
+        HitsConnection,
+        CurrentGame,
+      ],
+    });
+    const current = TestBed.inject(CurrentGame);
+    const http = TestBed.inject(HttpTestingController);
+    const handler = (event: string) => on.mock.calls.find(([name]) => name === event)![1];
+    return { current, http, handler, hit: () => handler('HitReceived')({ cupId: 1 }) };
+  }
+
+  it('cancels the first fetch when a second hit arrives', () => {
+    const { http, hit } = setup();
+    http.expectOne(url).flush(null);
+    hit();
+    const first = http.expectOne(url);
+    hit();
+    expect(first.cancelled).toBe(true);
+    http.expectOne(url);
+  });
+
+  it('fetches once when the countdown reaches zero', () => {
+    const { current, http } = setup();
+    http.expectOne(url).flush(running);
+    vi.advanceTimersByTime(1000);
+    expect(current.timeUp()).toBe(true);
+    http.expectOne(url).flush({ ...running, remainingMs: 0 });
+    vi.advanceTimersByTime(2000);
+    http.expectNone(url);
+  });
+
+  it('is not busy again after a failed fetch', () => {
+    const { current, http, hit } = setup();
+    http.expectOne(url).flush(running);
+    current.busy.set(true);
+    hit();
+    http.expectOne(url).error(new ProgressEvent('error'));
+    expect(current.busy()).toBe(false);
+    expect(current.error()).toBe('Cannot reach the server.');
+    expect(current.game()).toEqual(running);
+  });
+
+  it('treats a game of another mode as not its own', () => {
+    const { current, http } = setup();
+    http.expectOne(url).flush({ ...running, mode: 'Survival', minutes: null });
+    expect(current.game()).toBeNull();
+    expect(current.other()?.mode).toBe('Survival');
+    expect(current.idle()).toBe(false);
+  });
+
+  it('refetches when the red cup moves, and starts and discards survival games', () => {
+    const { current, http, handler } = setup('survival');
+    http.expectOne(url).flush({ ...running, mode: 'Survival', minutes: null, redCup: 2 });
+    expect(current.game()?.redCup).toBe(2);
+
+    handler('RedCupMoved')();
+    http.expectOne(url).flush({ ...running, mode: 'Survival', minutes: null, redCup: 4 });
+    expect(current.game()?.redCup).toBe(4);
+
+    // Even at zero a survival game is only discarded by hand: it saves itself.
+    vi.advanceTimersByTime(1000);
+    http.expectOne(url).flush({ ...running, mode: 'Survival', minutes: null, remainingMs: 0 });
+    current.end(7);
+    expect(http.expectOne('/api/games/7/end').request.body).toEqual({ save: false });
+    current.start(1, null);
+    expect(http.expectOne('/api/games').request.body).toEqual({
+      playerId: 1,
+      mode: 'survival',
+      minutes: null,
+    });
+  });
+});

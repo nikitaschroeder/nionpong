@@ -11,7 +11,7 @@
         <li [class]="'p' + bar.rank">
           <span class="who">{{ bar.entry.playerName }}</span>
           <span class="bar" [style.--h]="bar.percent + '%'">
-            <b>{{ bar.entry.hits }}</b>
+            <b>{{ bar.entry.score }}</b>
             <small>hits</small>
             <em>{{ bar.rank }}</em>
           </span>
@@ -23,7 +23,7 @@
         <li>
           <em>{{ i + 4 }}</em>
           <span>{{ entry.playerName }}</span>
-          <b>{{ entry.hits }} hits</b>
+          <b>{{ entry.score }} hits</b>
         </li>
       }
     </ol>

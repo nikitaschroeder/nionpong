@@ -1,7 +1,7 @@
 import { toSignal } from '@angular/core/rxjs-interop';
 import { TestBed } from '@angular/core/testing';
 import { HubConnection } from '@microsoft/signalr';
-import { scan } from 'rxjs';
+import { Observable, scan } from 'rxjs';
 import { vi } from 'vitest';
 import { HitsConnection } from './hits-connection';
 
@@ -25,6 +25,7 @@ describe('HitsConnection', () => {
     }));
     return {
       connection,
+      on,
       hits,
       connects,
       stop,
@@ -42,6 +43,26 @@ describe('HitsConnection', () => {
     expect(hits()).toEqual([3, 3]);
     expect(connects()).toBe(2);
     expect(connection.offline()).toBe(false);
+  });
+
+  it('emits time changes, red cup moves and game ends', () => {
+    const { connection, on } = setup(new Promise<void>(() => {}));
+    const handler = (event: string) => on.mock.calls.find(([name]) => name === event)![1];
+    const all = <T>(source: Observable<T>) =>
+      TestBed.runInInjectionContext(() =>
+        toSignal(source.pipe(scan((list, value) => [...list, value], [] as T[])), {
+          initialValue: [] as T[],
+        }),
+      );
+    const changes = all(connection.timeChanged$);
+    const moves = all(connection.redCupMoved$);
+    const ends = all(connection.gameEnded$);
+    handler('TimeChanged')({ deltaSeconds: -5 });
+    handler('RedCupMoved')();
+    handler('GameEnded')({ gameId: 1 });
+    expect(changes()).toEqual([{ deltaSeconds: -5 }]);
+    expect(moves().length).toBe(1);
+    expect(ends().length).toBe(1);
   });
 
   it('is offline when it cannot connect', async () => {

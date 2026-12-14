@@ -50,6 +50,22 @@ public class PlayerStatsTests : IDisposable
         await db.SaveChangesAsync();
     }
 
+    private async Task AddSurvivalGame(int playerId, int seconds)
+    {
+        using var scope = _factory.Services.CreateScope();
+        var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
+        var started = DateTime.UtcNow.AddMinutes(-5);
+        db.Games.Add(new Game
+        {
+            PlayerId = playerId,
+            Mode = "Survival",
+            StartedAt = started,
+            EndedAt = started.AddSeconds(seconds),
+            SurvivedSeconds = seconds
+        });
+        await db.SaveChangesAsync();
+    }
+
     private Task<PlayerStats?> Stats(int id) => _client.GetFromJsonAsync<PlayerStats>($"/api/players/{id}/stats");
 
     [Fact]
@@ -136,5 +152,21 @@ public class PlayerStatsTests : IDisposable
 
         var players = await _client.GetFromJsonAsync<List<PlayerResponse>>("/api/players");
         Assert.Equal(1, Assert.Single(players!).Games);
+    }
+
+    [Fact]
+    public async Task Survival_best_is_in_seconds_and_survival_counts_as_played()
+    {
+        var bob = await AddPlayer("Bob");
+        await AddSurvivalGame(bob, 42);
+        await AddSurvivalGame(bob, 102);
+        await AddSurvivalGame(await AddPlayer("Alice"), 200);
+
+        var stats = (await Stats(bob))!;
+        Assert.Equal(new PersonalBest("Survival", 102, "seconds", 2, 2), Assert.Single(stats.Bests));
+        Assert.Equal(["Survival"], stats.PlayedModes);
+
+        await AddGame(bob, 3);
+        Assert.Equal(["Timed", "Survival"], (await Stats(bob))!.PlayedModes.Order(StringComparer.Ordinal).Reverse());
     }
 }

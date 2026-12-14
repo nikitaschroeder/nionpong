@@ -1,0 +1,8 @@
+@if (latest(); as l) {
+  <!-- Tracked by the event, so every new event recreates the text and restarts the animation. -->
+  @for (e of [l]; track e.id) {
+    <span class="flash" [class.loss]="e.deltaSeconds < 0" role="status">{{
+      label(e.deltaSeconds)
+    }}</span>
+  }
+}

@@ -1,0 +1,100 @@
+import { HttpClient, HttpErrorResponse } from '@angular/common/http';
+import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { firstValueFrom, map, merge, shareReplay, startWith, Subject, switchMap } from 'rxjs';
+import { GameState } from './api';
+import { GAME_MODE, SURVIVAL_MODE } from './game-mode';
+import { errorMessage } from './error-message';
+import { HitsConnection } from './hits-connection';
+import { reportError } from './report-error';
+
+@Injectable()
+export class CurrentGame {
+  private readonly http = inject(HttpClient);
+  private readonly hits = inject(HitsConnection);
+  private readonly mode = inject(GAME_MODE);
+  private readonly refresh$ = new Subject<void>();
+  private readonly message = signal('');
+
+  // Every server answer, "no game" included, as a new object so that repeats still count.
+  // switchMap drops older answers so a late response cannot overwrite a newer state.
+  readonly answer$ = merge(
+    this.refresh$,
+    // A survival hit also sends TimeChanged (or ends the game): one refresh is enough.
+    this.mode === SURVIVAL_MODE ? this.hits.timeChanged$ : this.hits.hit$,
+    this.hits.connected$,
+    this.hits.redCupMoved$,
+    this.hits.gameEnded$,
+  ).pipe(
+    startWith(undefined),
+    switchMap(() =>
+      this.http.get<GameState | null>('/api/games/current').pipe(reportError((e) => this.fail(e))),
+    ),
+    // performance.now() is monotonic; the server's clock is never compared with ours.
+    map((game) => ({ game, deadline: performance.now() + (game?.remainingMs ?? 0) })),
+    shareReplay({ bufferSize: 1, refCount: true }),
+  );
+  private readonly answer = toSignal(this.answer$);
+
+  // The game of this page: undefined until the server has answered, so the idle form does not
+  // flash during a game, and null when nothing or another mode is running.
+  readonly game = computed(() => {
+    const answer = this.answer();
+    return answer && (this.isOwn(answer.game) ? answer.game : null);
+  });
+  // The running game of another mode.
+  readonly other = computed(() => {
+    const game = this.answer()?.game;
+    return game && !this.isOwn(game) ? game : null;
+  });
+  readonly idle = computed(() => this.answer()?.game === null);
+  readonly remainingMs = linkedSignal({
+    source: this.answer,
+    computation: (answer) => answer?.game?.remainingMs ?? 0,
+  });
+  readonly timeUp = computed(() => this.remainingMs() === 0);
+  readonly busy = linkedSignal({ source: this.answer, computation: () => false });
+  readonly error = this.message.asReadonly();
+
+  constructor() {
+    const timer = setInterval(() => this.tick(), 200);
+    inject(DestroyRef).onDestroy(() => clearInterval(timer));
+  }
+
+  start(playerId: number | null, minutes: number | null): Promise<void> {
+    return this.send('/api/games', { playerId, mode: this.mode, minutes });
+  }
+
+  end(gameId: number): Promise<void> {
+    return this.send(`/api/games/${gameId}/end`, {
+      save: this.mode !== SURVIVAL_MODE && this.timeUp(),
+    });
+  }
+
+  fail(e: HttpErrorResponse): void {
+    this.busy.set(false);
+    this.message.set(errorMessage(e));
+  }
+
+  private async send(url: string, body: object): Promise<void> {
+    this.busy.set(true);
+    this.message.set('');
+    try {
+      await firstValueFrom(this.http.post(url, body));
+    } catch (e) {
+      this.fail(e as HttpErrorResponse);
+    }
+    this.refresh$.next();
+  }
+
+  private isOwn(game: GameState | null): boolean {
+    return game === null || game.mode.toLowerCase() === this.mode;
+  }
+
+  private tick(): void {
+    if (this.timeUp()) return;
+    this.remainingMs.set(Math.max(0, this.answer()!.deadline - performance.now()));
+    // Fetch the final count once when the countdown reaches zero.
+    if (this.timeUp()) this.refresh$.next();
+  }
+}

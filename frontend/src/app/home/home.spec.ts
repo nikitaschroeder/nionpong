@@ -16,7 +16,7 @@ describe('Home', () => {
       page: fixture.nativeElement as HTMLElement,
       modes: http.expectOne('/api/game-modes'),
       current: http.expectOne('/api/games/current'),
-      leaderboard: http.expectOne('/api/leaderboard'),
+      leaderboard: http.expectOne('/api/leaderboard/timed'),
       settle: () => fixture.whenStable(),
     };
   }
@@ -27,7 +27,7 @@ describe('Home', () => {
     const { page, modes, current, leaderboard, settle } = await setup();
     modes.flush([timed, { ...timed, name: 'Dummy-A' }]);
     current.flush(null, { status: 204, statusText: 'No Content' });
-    leaderboard.flush([{ playerId: 1, playerName: 'Alex', hits: 14 }]);
+    leaderboard.flush([{ playerId: 1, playerName: 'Alex', score: 14 }]);
     await settle();
 
     expect(page.querySelector('h1')!.textContent).toContain('How many');

@@ -22,6 +22,17 @@ describe('PersonalBestRow', () => {
     expect(row.querySelector('.rank.top')).not.toBeNull();
   });
 
+  it('shows survival bests as a time without a unit', async () => {
+    const row = await render({
+      mode: 'Survival',
+      best: 102,
+      unit: 'seconds',
+      rank: 1,
+      rankedPlayers: 2,
+    });
+    expect(row.querySelector('div span')!.textContent).toBe('1:42');
+  });
+
   it('shows the rank among all ranked players', async () => {
     const row = await render({ mode: 'Timed', best: 6, unit: 'hits', rank: 3, rankedPlayers: 8 });
     expect(row.querySelector('.rank')!.textContent).toBe('#3 of 8');

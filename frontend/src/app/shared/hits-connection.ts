@@ -1,15 +1,36 @@
 import { DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
 import { HubConnection, HubConnectionBuilder } from '@microsoft/signalr';
-import { Subject } from 'rxjs';
+import { scan, Subject } from 'rxjs';
+
+export interface TimeChange {
+  deltaSeconds: number;
+}
 
 // Provide it on the page that uses it: the connection lives and stops with that page.
 @Injectable()
 export class HitsConnection {
   private readonly hits = new Subject<number>();
+  private readonly timeChanges = new Subject<TimeChange>();
+  private readonly redCupMoves = new Subject<void>();
+  private readonly gameEnds = new Subject<void>();
   private readonly connects = new Subject<void>();
   private readonly closed = signal(false);
 
   readonly hit$ = this.hits.asObservable();
+  // How often each cup was hit since the page opened.
+  readonly cupHits = toSignal(
+    this.hit$.pipe(
+      scan(
+        (hits, cupId) => ({ ...hits, [cupId]: (hits[cupId] ?? 0) + 1 }),
+        {} as Record<number, number>,
+      ),
+    ),
+    { initialValue: {} as Record<number, number> },
+  );
+  readonly timeChanged$ = this.timeChanges.asObservable();
+  readonly redCupMoved$ = this.redCupMoves.asObservable();
+  readonly gameEnded$ = this.gameEnds.asObservable();
   // Emits after the first connect and after every reconnect.
   readonly connected$ = this.connects.asObservable();
   readonly offline = this.closed.asReadonly();
@@ -21,6 +42,9 @@ export class HitsConnection {
       .withAutomaticReconnect()
       .build();
     connection.on('HitReceived', ({ cupId }: { cupId: number }) => this.hits.next(cupId));
+    connection.on('TimeChanged', (change: TimeChange) => this.timeChanges.next(change));
+    connection.on('RedCupMoved', () => this.redCupMoves.next());
+    connection.on('GameEnded', () => this.gameEnds.next());
     connection.onreconnected(() => this.connects.next());
     connection.onclose(() => this.closed.set(true));
     connection
