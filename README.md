@@ -50,3 +50,18 @@ Build locally (output in `dist/`, stop `ng serve` first):
 ```bash
 build/publish.sh osx-arm64 0.0.0-dev  # or osx-x64, win-x64
 ```
+
+### Develop without the box
+
+A simulated box (embedded MQTT broker, hit buttons, six LED circles) replaces the Pi and ESP32:
+
+```bash
+dotnet run --project tools/NionPong.BoxSimulator
+```
+
+Open http://localhost:5180. In `backend/NionPong.Api/.env`, comment out (keep them to switch back) the real
+`Mqtt__Host`, `Mqtt__Port`, `Mqtt__Username` and `Mqtt__Password` lines and set `Mqtt__Host=127.0.0.1`,
+`Mqtt__Port=1883`, `Mqtt__Username=sim`, `Mqtt__Password=sim` (any values work). Run the backend in Development as
+usual, where `Mqtt:Enabled` is true. Keep each key once: duplicate keys make the backend fail at start, and `.env`
+wins over shell environment variables. Start the simulator before the backend, or the backend retries every 5 s.
+Retained LED state only lives while the simulator runs.

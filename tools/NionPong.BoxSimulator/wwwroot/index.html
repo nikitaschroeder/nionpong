@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>NionPong Box Simulator</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+  body { font-family: system-ui, sans-serif; background: #1b1b1b; color: #eee; max-width: 560px; margin: 2rem auto; padding: 0 1rem; }
+  .pyramid { display: flex; flex-direction: column; align-items: center; gap: 12px; margin: 2rem 0; }
+  .row { display: flex; gap: 12px; }
+  .cup { width: 84px; height: 84px; border-radius: 50%; border: 3px solid #555; display: flex; align-items: center;
+         justify-content: center; font-weight: bold; font-size: 1.4rem; text-shadow: 0 0 4px #000; transition: background .15s; }
+  form { display: flex; gap: .75rem; align-items: end; flex-wrap: wrap; margin-bottom: 1.5rem; }
+  label { display: flex; flex-direction: column; font-size: .85rem; gap: .25rem; }
+  select, button, input { font: inherit; padding: .35rem .5rem; }
+  input[type=color] { padding: 0; height: 2.1rem; width: 3.5rem; }
+  #status { color: #f88; min-height: 1.2rem; }
+</style>
+</head>
+<body>
+<h1>Box Simulator</h1>
+<div class="pyramid" id="pyramid"></div>
+
+<form id="hitForm">
+  <label>Becher <select id="hitCup"></select></label>
+  <button type="submit">Treffer senden</button>
+  <small>Tasten 1-6</small>
+</form>
+
+<form id="ledForm">
+  <label>Becher <select id="ledCup"></select></label>
+  <label>Effekt
+    <select id="effect"><option value="solid">solid</option><option value="off">off</option></select>
+  </label>
+  <label>Farbe <input type="color" id="color" value="#ff0000"></label>
+  <button type="submit">LED senden</button>
+</form>
+<div id="status" role="status"></div>
+
+<script>
+const layout = [[1, 2, 3], [4, 5], [6]];
+const $ = id => document.getElementById(id);
+const circles = {};
+
+for (const cups of layout) {
+  const row = document.createElement('div');
+  row.className = 'row';
+  for (const n of cups) {
+    const el = document.createElement('div');
+    el.className = 'cup';
+    el.textContent = n;
+    circles[n] = el;
+    row.append(el);
+  }
+  $('pyramid').append(row);
+}
+for (let n = 1; n <= 6; n++) {
+  for (const id of ['hitCup', 'ledCup']) $(id).add(new Option(n, n));
+}
+
+async function post(url, body) {
+  const res = await fetch(url, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: body && JSON.stringify(body),
+  });
+  $('status').textContent = res.ok ? '' : await res.text();
+}
+
+const sendHit = cup => post(`/api/hit/${cup}`);
+
+$('hitForm').addEventListener('submit', e => { e.preventDefault(); sendHit($('hitCup').value); });
+$('ledForm').addEventListener('submit', e => {
+  e.preventDefault();
+  post(`/api/led/${$('ledCup').value}`, { effect: $('effect').value, color: $('color').value.toUpperCase() });
+});
+document.addEventListener('keydown', e => {
+  if (/^[1-6]$/.test(e.key) && !e.target.closest('input, select')) sendHit(e.key);
+});
+
+async function refresh() {
+  try {
+    for (const { cup, color } of await (await fetch('/api/cups')).json()) circles[cup].style.background = color;
+  } catch { /* simulator stopped; keep last colours */ }
+}
+setInterval(refresh, 400);
+refresh();
+</script>
+</body>
+</html>

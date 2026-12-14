@@ -51,6 +51,8 @@ LED payloads are JSON. The ESP32 ignores messages it does not know. All cups are
 {"effect":"off"}
 ```
 
+`tools/NionPong.BoxSimulator` replaces the box during development: embedded MQTT broker on port 1883, page on http://localhost:5180 to send hits and LED messages.
+
 ## Planned backend modules
 
 - `Mqtt/` – MQTT client as a background service, turns messages into hit events

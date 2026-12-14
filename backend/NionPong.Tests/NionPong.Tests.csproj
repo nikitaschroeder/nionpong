@@ -23,6 +23,7 @@
 
   <ItemGroup>
     <ProjectReference Include="..\NionPong.Api\NionPong.Api.csproj" />
+    <ProjectReference Include="..\..\tools\NionPong.BoxSimulator\NionPong.BoxSimulator.csproj" Aliases="BoxSimulator" />
   </ItemGroup>
 
 </Project>

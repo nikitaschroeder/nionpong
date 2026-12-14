@@ -7,6 +7,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NionPong.Api", "NionPong.Ap
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NionPong.Tests", "NionPong.Tests\NionPong.Tests.csproj", "{DC015B15-A17A-4ED4-B620-53F110129ECD}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "NionPong.BoxSimulator", "..\tools\NionPong.BoxSimulator\NionPong.BoxSimulator.csproj", "{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -41,6 +43,18 @@ Global
 		{DC015B15-A17A-4ED4-B620-53F110129ECD}.Release|x64.Build.0 = Release|Any CPU
 		{DC015B15-A17A-4ED4-B620-53F110129ECD}.Release|x86.ActiveCfg = Release|Any CPU
 		{DC015B15-A17A-4ED4-B620-53F110129ECD}.Release|x86.Build.0 = Release|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Debug|x64.Build.0 = Debug|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Debug|x86.Build.0 = Debug|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Release|Any CPU.Build.0 = Release|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Release|x64.ActiveCfg = Release|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Release|x64.Build.0 = Release|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Release|x86.ActiveCfg = Release|Any CPU
+		{F9A37AD3-1AD9-4E99-8B36-01C4623B0A9B}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE
