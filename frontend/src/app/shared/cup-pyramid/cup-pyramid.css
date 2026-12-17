@@ -54,18 +54,14 @@
   color: #062b1d;
 }
 
-/* A hit flares up and fades back; a ring spreads from the rim. */
+/* A hit flares up and fades back (a colour fade, so also with reduced motion).
+   .hit stays on a cup once hit, so it must never style the cup on its own. */
 .cup.hit {
-  border-color: var(--amber);
-  background: radial-gradient(circle at 40% 32%, #fff1c2, var(--amber) 55%, var(--coral));
-  color: #2b0800;
+  animation: flare 1.5s ease-out;
 }
 
+/* The ring spreading from the rim is movement: only when motion is welcome. */
 @media (prefers-reduced-motion: no-preference) {
-  .cup.hit {
-    animation: flare 1.5s ease-out;
-  }
-
   .cup.hit::after {
     content: '';
     position: absolute;
