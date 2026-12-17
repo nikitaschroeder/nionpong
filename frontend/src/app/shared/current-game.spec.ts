@@ -57,6 +57,14 @@ describe('CurrentGame', () => {
     http.expectOne(url);
   });
 
+  it('shows a game that was started elsewhere', () => {
+    const { current, http, handler } = setup();
+    http.expectOne(url).flush(null);
+    handler('GameStarted')({ gameId: 7 });
+    http.expectOne(url).flush(running);
+    expect(current.game()).toEqual(running);
+  });
+
   it('fetches once when the countdown reaches zero', () => {
     const { current, http } = setup();
     http.expectOne(url).flush(running);

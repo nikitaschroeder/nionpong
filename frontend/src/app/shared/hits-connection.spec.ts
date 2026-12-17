@@ -45,7 +45,7 @@ describe('HitsConnection', () => {
     expect(connection.offline()).toBe(false);
   });
 
-  it('emits time changes, red and green cup moves and game ends', () => {
+  it('emits time changes, red and green cup moves and game starts and ends', () => {
     const { connection, on } = setup(new Promise<void>(() => {}));
     const handler = (event: string) => on.mock.calls.find(([name]) => name === event)![1];
     const all = <T>(source: Observable<T>) =>
@@ -57,14 +57,17 @@ describe('HitsConnection', () => {
     const changes = all(connection.timeChanged$);
     const moves = all(connection.redCupMoved$);
     const greenMoves = all(connection.greenCupMoved$);
+    const starts = all(connection.gameStarted$);
     const ends = all(connection.gameEnded$);
     handler('TimeChanged')({ deltaSeconds: -5 });
     handler('RedCupMoved')();
     handler('GreenCupMoved')();
+    handler('GameStarted')({ gameId: 1 });
     handler('GameEnded')({ gameId: 1 });
     expect(changes()).toEqual([{ deltaSeconds: -5 }]);
     expect(moves().length).toBe(1);
     expect(greenMoves().length).toBe(1);
+    expect(starts().length).toBe(1);
     expect(ends().length).toBe(1);
   });
 

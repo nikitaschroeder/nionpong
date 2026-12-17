@@ -2,9 +2,12 @@ using System.Net;
 using System.Net.Http.Json;
 using Microsoft.AspNetCore.Http.Connections;
 using Microsoft.AspNetCore.Mvc.Testing;
+using Microsoft.AspNetCore.SignalR;
 using Microsoft.AspNetCore.SignalR.Client;
+using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using NionPong.Api;
+using NionPong.Api.Hubs;
 
 namespace NionPong.Tests;
 
@@ -185,13 +188,7 @@ public class GameEndpointTests : IDisposable
     public async Task Ending_a_minute_rush_game_tells_the_clients()
     {
         var ended = new TaskCompletionSource();
-        var conn = new HubConnectionBuilder()
-            .WithUrl("http://localhost/hubs/hits", o =>
-            {
-                o.Transports = HttpTransportType.LongPolling;
-                o.HttpMessageHandlerFactory = _ => _factory.Server.CreateHandler();
-            })
-            .Build();
+        var conn = HitsConnection();
         conn.On<System.Text.Json.JsonElement>("GameEnded", _ => ended.TrySetResult());
         await conn.StartAsync();
         var game = await Start(await AddPlayer("Bob"));
@@ -201,6 +198,65 @@ public class GameEndpointTests : IDisposable
         await ended.Task.WaitAsync(TimeSpan.FromSeconds(5));
         await conn.DisposeAsync();
     }
+
+    [Fact]
+    public async Task Starting_a_game_tells_the_clients()
+    {
+        var started = new TaskCompletionSource();
+        var conn = HitsConnection();
+        conn.On<System.Text.Json.JsonElement>("GameStarted", _ => started.TrySetResult());
+        await conn.StartAsync();
+
+        await Start(await AddPlayer("Bob"));
+
+        await started.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        await conn.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task A_refused_second_start_sends_no_second_event()
+    {
+        var events = new List<string>();
+        var ended = new TaskCompletionSource();
+        var conn = HitsConnection();
+        conn.On<System.Text.Json.JsonElement>("GameStarted", _ => events.Add("started"));
+        conn.On<System.Text.Json.JsonElement>("GameEnded", _ => { events.Add("ended"); ended.TrySetResult(); });
+        await conn.StartAsync();
+        var bob = await AddPlayer("Bob");
+        var game = await Start(bob);
+
+        var second = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "minute rush" });
+        await End(game.Id, false);
+
+        // Events arrive in order, so the end marks the point where a second start would have shown up.
+        await ended.Task.WaitAsync(TimeSpan.FromSeconds(5));
+        Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
+        Assert.Equal(["started", "ended"], events);
+        await conn.DisposeAsync();
+    }
+
+    [Fact]
+    public async Task A_failing_start_event_does_not_stop_the_game()
+    {
+        using var factory = _factory.WithWebHostBuilder(b => b.ConfigureTestServices(services =>
+            services.AddSingleton<IHubContext<HitsHub>>(new ThrowingHubContext())));
+        var client = factory.CreateClient();
+        var bob = (await (await client.PostAsJsonAsync("/api/players", new { name = "Bob" }))
+            .Content.ReadFromJsonAsync<Player>())!.Id;
+
+        var res = await client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "minute rush" });
+
+        Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        Assert.Equal(HttpStatusCode.OK, (await client.GetAsync("/api/games/current")).StatusCode);
+    }
+
+    private HubConnection HitsConnection() => new HubConnectionBuilder()
+        .WithUrl("http://localhost/hubs/hits", o =>
+        {
+            o.Transports = HttpTransportType.LongPolling;
+            o.HttpMessageHandlerFactory = _ => _factory.Server.CreateHandler();
+        })
+        .Build();
 
     [Fact]
     public async Task Leaderboard_shows_best_per_player_from_one_minute_games_only()

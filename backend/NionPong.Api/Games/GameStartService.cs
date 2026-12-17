@@ -1,12 +1,15 @@
+using Microsoft.AspNetCore.SignalR;
 using NionPong.Api.GameModes;
 using NionPong.Api.GameModes.LastBreath;
 using NionPong.Api.GameModes.Survival;
+using NionPong.Api.Hubs;
 
 namespace NionPong.Api;
 
 public class GameStartService(
     AppDbContext db, TimeProvider time, SurvivalRedCup redCup, LastBreathGreenCup greenCup,
-    ISurvivalSignalSendService survival, ILastBreathSignalSendService lastBreath) : IGameStartService
+    ISurvivalSignalSendService survival, ILastBreathSignalSendService lastBreath,
+    IHubContext<HitsHub> hub, ILogger<GameStartService> log) : IGameStartService
 {
     private const string ModeError = "mode must be minute rush, survival or last breath.";
     private static readonly string[] Modes =
@@ -24,7 +27,15 @@ public class GameStartService(
         if (!await db.TrySaveAsync())
             return new(GameOutcome.Conflict, "A game is already running.");
         RunnerFor(mode)?.Invoke(new StartedSignal(game.Id));
+        await AnnounceStart(game.Id);
         return new(GameOutcome.Ok, State: await GameStateQuery.LoadAsync(db, game, time, redCup, greenCup));
+    }
+
+    // The event is only a hint for clients, so a failed send must not fail the start.
+    private async Task AnnounceStart(int gameId)
+    {
+        try { await hub.Clients.All.SendAsync(HubEvents.GameStarted, new { gameId }); }
+        catch (Exception ex) { log.LogWarning(ex, "Could not send GameStarted for game {GameId}.", gameId); }
     }
 
     private Action<SurvivalSignal>? RunnerFor(string mode) => mode switch

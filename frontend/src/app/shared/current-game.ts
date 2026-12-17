@@ -25,6 +25,7 @@ export class CurrentGame {
     this.hits.connected$,
     this.hits.redCupMoved$,
     this.hits.greenCupMoved$,
+    this.hits.gameStarted$,
     this.hits.gameEnded$,
   ).pipe(
     startWith(undefined),
