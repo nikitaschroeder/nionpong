@@ -15,9 +15,15 @@ public class SurvivalGameRunner(
     private static readonly TimeSpan RetryDelay = TimeSpan.FromMilliseconds(500);
     private SurvivalRound? _round;
 
-    protected override async Task ExecuteAsync(CancellationToken ct)
+    // Before the host takes requests, so a game started right after startup is not discarded with the old ones.
+    public override async Task StartAsync(CancellationToken ct)
     {
         await TryAsync(DiscardOpenGames, ct);
+        await base.StartAsync(ct);
+    }
+
+    protected override async Task ExecuteAsync(CancellationToken ct)
+    {
         while (!ct.IsCancellationRequested)
             if (!await TryAsync(Step, ct)) break;
     }

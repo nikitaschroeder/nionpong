@@ -16,7 +16,7 @@ export class NewGameForm {
   readonly busy = input.required<boolean>();
   readonly playerId = model.required<number | null>();
   readonly minutes = model<number | null>(null);
-  // Timed games have a length, survival games do not.
+  // Timed games have a length, survival and last breath games do not.
   readonly withMinutes = input(true);
   readonly started = output<void>();
 

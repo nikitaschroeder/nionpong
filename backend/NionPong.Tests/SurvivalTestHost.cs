@@ -4,12 +4,13 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Time.Testing;
 using NionPong.Api;
 using NionPong.Api.Cups;
+using NionPong.Api.GameModes.LastBreath;
 using NionPong.Api.GameModes.Survival;
 using NionPong.Tests.Fakes;
 
 namespace NionPong.Tests;
 
-// The app with a fake clock, fake LEDs and a scripted red cup, so survival games can be driven step by step.
+// The app with a fake clock, fake LEDs and a scripted red/green cup, so survival and last breath games can be driven step by step.
 public sealed class SurvivalTestHost : IDisposable
 {
     private readonly bool _ownsDb;
@@ -23,14 +24,16 @@ public sealed class SurvivalTestHost : IDisposable
     public HttpClient Client { get; }
     public ISurvivalSignalSendService Signals => _factory.Services.GetRequiredService<ISurvivalSignalSendService>();
 
-    public SurvivalTestHost(int[] redCups, string? dbFile = null, Action<IServiceCollection>? configure = null)
+    public ILastBreathSignalSendService LastBreathSignals => _factory.Services.GetRequiredService<ILastBreathSignalSendService>();
+
+    public SurvivalTestHost(int[] cupPicks, string? dbFile = null, Action<IServiceCollection>? configure = null)
     {
         _ownsDb = dbFile is null;
         DbFile = dbFile ?? Path.Combine(Path.GetTempPath(), $"nionpong-{Guid.NewGuid():N}.db");
-        Pick = new FixedDeathCupPickService(redCups);
+        Pick = new FixedDeathCupPickService(cupPicks);
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
         {
-            b.UseSetting("ConnectionStrings:Default", $"Data Source={DbFile}");
+            b.UseTestSettings(DbFile);
             b.ConfigureServices(s =>
             {
                 s.AddSingleton<TimeProvider>(Time);
@@ -44,11 +47,11 @@ public sealed class SurvivalTestHost : IDisposable
         Client = _factory.CreateClient();
     }
 
-    public async Task<int> StartGame(string player = "Bob")
+    public async Task<int> StartGame(string player = "Bob", string mode = "survival")
     {
         var created = await Client.PostAsJsonAsync("/api/players", new { name = player });
         var playerId = (await created.Content.ReadFromJsonAsync<Player>())!.Id;
-        var res = await Client.PostAsJsonAsync("/api/games", new { playerId, mode = "survival" });
+        var res = await Client.PostAsJsonAsync("/api/games", new { playerId, mode });
         res.EnsureSuccessStatusCode();
         return (await res.Content.ReadFromJsonAsync<GameState>())!.Id;
     }

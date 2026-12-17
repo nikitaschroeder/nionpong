@@ -1,12 +1,14 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.AspNetCore.SignalR;
+using NionPong.Api.GameModes.LastBreath;
 using NionPong.Api.GameModes.Survival;
 using NionPong.Api.Hubs;
 
 namespace NionPong.Api;
 
 public class GameEndService(
-    AppDbContext db, TimeProvider time, ISurvivalSignalSendService signals, IHubContext<HitsHub> hub) : IGameEndService
+    AppDbContext db, TimeProvider time, ISurvivalSignalSendService survival, ILastBreathSignalSendService lastBreath,
+    IHubContext<HitsHub> hub) : IGameEndService
 {
     private static readonly GameServiceResult NoSuchGame = new(GameOutcome.NotFound, "No such running game.");
     private static readonly GameServiceResult Done = new(GameOutcome.Ok);
@@ -18,11 +20,17 @@ public class GameEndService(
         if (game is null) return NoSuchGame;
 
         var open = db.Games.Where(g => g.Id == id && g.Open == true);
-        if (game.Mode == SurvivalGameMode.ModeName)
+        Action<SurvivalSignal>? runner = game.Mode switch
         {
-            if (save) return new(GameOutcome.Conflict, "Survival games save themselves.");
+            SurvivalGameMode.ModeName => survival.Invoke,
+            LastBreathGameMode.ModeName => lastBreath.Invoke,
+            _ => null
+        };
+        if (runner is not null)
+        {
+            if (save) return new(GameOutcome.Conflict, $"{game.Mode} games save themselves.");
             if (await open.ExecuteDeleteAsync() == 0) return NoSuchGame;
-            signals.Invoke(new DiscardedSignal(id));
+            runner(new DiscardedSignal(id));
             return Done;
         }
 

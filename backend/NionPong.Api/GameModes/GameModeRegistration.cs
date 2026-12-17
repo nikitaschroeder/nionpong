@@ -1,3 +1,4 @@
+using NionPong.Api.GameModes.LastBreath;
 using NionPong.Api.GameModes.Survival;
 
 namespace NionPong.Api.GameModes;
@@ -9,6 +10,7 @@ public static class GameModeRegistration
     {
         services.AddSingleton<IGameMode, TimedGameMode>();
         services.AddSingleton<IGameMode, SurvivalGameMode>();
+        services.AddSingleton<IGameMode, LastBreathGameMode>();
         if (!environment.IsDevelopment()) return;
         services.AddSingleton<IGameMode, DummyGameModeA>();
         services.AddSingleton<IGameMode, DummyGameModeB>();

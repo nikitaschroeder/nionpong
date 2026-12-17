@@ -3,7 +3,13 @@
     @for (cup of row; track cup) {
       <!-- Tracked by the count, so every new hit recreates the circle and restarts the glow. -->
       @for (n of [cupHits()[cup] ?? 0]; track n) {
-        <span class="cup" [class.hit]="n > 0" [class.red]="cup === redCup()">{{ cup }}</span>
+        <span
+          class="cup"
+          [class.hit]="n > 0"
+          [class.red]="cup === redCup()"
+          [class.green]="cup === greenCup()"
+          >{{ cup }}</span
+        >
       }
     }
   </div>

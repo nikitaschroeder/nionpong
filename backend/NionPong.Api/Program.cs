@@ -3,6 +3,7 @@ using NionPong.Api;
 using NionPong.Api.Desktop;
 using NionPong.Api.Frontend;
 using NionPong.Api.GameModes;
+using NionPong.Api.GameModes.LastBreath;
 using NionPong.Api.GameModes.Survival;
 using NionPong.Api.Hubs;
 using NionPong.Api.Mqtt;
@@ -32,6 +33,7 @@ builder.Services.AddSignalR();
 builder.Services.AddGameModes(builder.Environment);
 
 builder.Services.AddSurvival();
+builder.Services.AddLastBreath();
 builder.Services.AddScoped<IGameStartService, GameStartService>();
 builder.Services.AddScoped<IGameEndService, GameEndService>();
 builder.Services.AddScoped<IHitRecordService, HitRecordService>();

@@ -11,11 +11,11 @@ public class Game
     // Timed only.
     public int? Minutes { get; set; }
     public DateTime StartedAt { get; set; }
-    // Survival only: moves with every hit.
+    // Survival and last breath only: moves with every hit.
     public DateTime? EndsAt { get; set; }
     public DateTime? EndedAt { get; set; }
     public int? HitCount { get; set; }
-    // Survival only.
+    // Survival and last breath only.
     public int? SurvivedSeconds { get; set; }
     // True while running, null once saved.
     public bool? Open { get; set; }

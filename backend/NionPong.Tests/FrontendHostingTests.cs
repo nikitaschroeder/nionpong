@@ -15,7 +15,7 @@ public class FrontendHostingTests : IDisposable
         File.WriteAllText(Path.Combine(_folder, "main.js"), "script");
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
             .UseSetting(WebHostDefaults.WebRootKey, _folder)
-            .UseSetting("ConnectionStrings:Default", $"Data Source={Path.Combine(_folder, "test.db")}"));
+            .UseTestSettings(Path.Combine(_folder, "test.db")));
     }
 
     public void Dispose()

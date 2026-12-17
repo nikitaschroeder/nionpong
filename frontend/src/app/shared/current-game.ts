@@ -3,7 +3,7 @@ import { computed, DestroyRef, inject, Injectable, linkedSignal, signal } from '
 import { toSignal } from '@angular/core/rxjs-interop';
 import { firstValueFrom, map, merge, shareReplay, startWith, Subject, switchMap } from 'rxjs';
 import { GameState } from './api';
-import { GAME_MODE, SURVIVAL_MODE } from './game-mode';
+import { GAME_MODE, savesItself } from './game-mode';
 import { errorMessage } from './error-message';
 import { HitsConnection } from './hits-connection';
 import { reportError } from './report-error';
@@ -20,10 +20,11 @@ export class CurrentGame {
   // switchMap drops older answers so a late response cannot overwrite a newer state.
   readonly answer$ = merge(
     this.refresh$,
-    // A survival hit also sends TimeChanged (or ends the game): one refresh is enough.
-    this.mode === SURVIVAL_MODE ? this.hits.timeChanged$ : this.hits.hit$,
+    // A hit in these modes also sends TimeChanged (or ends the game): one refresh is enough.
+    savesItself(this.mode) ? this.hits.timeChanged$ : this.hits.hit$,
     this.hits.connected$,
     this.hits.redCupMoved$,
+    this.hits.greenCupMoved$,
     this.hits.gameEnded$,
   ).pipe(
     startWith(undefined),
@@ -67,7 +68,7 @@ export class CurrentGame {
 
   end(gameId: number): Promise<void> {
     return this.send(`/api/games/${gameId}/end`, {
-      save: this.mode !== SURVIVAL_MODE && this.timeUp(),
+      save: !savesItself(this.mode) && this.timeUp(),
     });
   }
 

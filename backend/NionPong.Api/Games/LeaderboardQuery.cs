@@ -11,6 +11,9 @@ public static class LeaderboardQuery
     public static Task<List<LeaderboardEntry>> SurvivalAsync(AppDbContext db) =>
         BestPerPlayerAsync(db.Games.RankedSurvival(), g => g.SurvivedSeconds!.Value);
 
+    public static Task<List<LeaderboardEntry>> LastBreathAsync(AppDbContext db) =>
+        BestPerPlayerAsync(db.Games.RankedLastBreath(), g => g.SurvivedSeconds!.Value);
+
     private static async Task<List<LeaderboardEntry>> BestPerPlayerAsync(
         IQueryable<Game> games, Expression<Func<Game, int>> score) =>
         (await games

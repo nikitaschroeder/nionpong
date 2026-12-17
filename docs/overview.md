@@ -34,7 +34,8 @@ Angular frontend                  ESP32 cup LEDs
 - **The home page lists the game modes.** Each mode is an `IGameMode` class (name, description, image file in `frontend/public/assets/games/`), registered in `GameModeRegistration` and served by `GET /api/game-modes`. The name is also the key. A playable mode needs its own `/play/<name>` page (name lowercased); without one, `/play/<name>` says there is no game yet.
 - **Raw hit events are stored.** Results can be recalculated later and games can be replayed for debugging.
 - **Survival rules.** The game starts with 30 s. One cup is red and moves to another cup every 5 s. Hitting any other cup adds 3 s, hitting the red cup removes 5 s, and the game ends at 0 s (the score is the seconds survived).
-- **Games and leaderboards.** `POST /api/games` takes `{ playerId, mode, minutes }` with `mode` `timed` or `survival` (`minutes` only for timed). `GET /api/leaderboard/{mode}` returns `{ playerId, playerName, score }` per player: hits for timed, seconds for survival (the old `GET /api/leaderboard` is gone).
+- **Last Breath rules.** The game starts with 60 s that drain in real time and ends at 0 s (the score is the seconds survived). One cup is green. Hitting any other cup adds 1 s, hitting the green cup adds 5 s (not stacked) and picks a new green cup at once. A green cup that is not hit within 5 s moves to another cup, without a penalty.
+- **Games and leaderboards.** `POST /api/games` takes `{ playerId, mode, minutes }` with `mode` `timed`, `survival` or `last breath` (`minutes` only for timed). `GET /api/leaderboard/{mode}` returns `{ playerId, playerName, score }` per player: hits for timed, seconds for survival and last breath (the old `GET /api/leaderboard` is gone).
 - **Live updates use SignalR**, not polling.
 
 ## MQTT topics

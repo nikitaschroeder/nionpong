@@ -24,16 +24,18 @@ describe('GamePicker', () => {
     expect(rows[0].textContent).toContain('Test');
   });
 
-  it('shows Survival as a real mode without the test tag', async () => {
-    const page = await render(['Timed', 'Survival', 'Dummy-A']);
+  it('shows Survival and Last Breath as real modes without the test tag', async () => {
+    const page = await render(['Timed', 'Survival', 'Last Breath', 'Dummy-A']);
 
     const rows = [...page.querySelectorAll('a.mode')];
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([
       '/play/survival',
+      '/play/last%20breath',
       '/play/dummy-a',
     ]);
     expect(rows[0].textContent).not.toContain('Test');
-    expect(rows[1].textContent).toContain('Test');
+    expect(rows[1].textContent).not.toContain('Test');
+    expect(rows[2].textContent).toContain('Test');
   });
 
   it('says when the modes cannot be loaded', async () => {

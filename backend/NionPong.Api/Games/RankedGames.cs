@@ -1,4 +1,5 @@
 using NionPong.Api.GameModes;
+using NionPong.Api.GameModes.LastBreath;
 using NionPong.Api.GameModes.Survival;
 
 namespace NionPong.Api;
@@ -15,4 +16,7 @@ public static class RankedGames
 
     public static IQueryable<Game> RankedSurvival(this IQueryable<Game> games) =>
         games.Saved().Where(g => g.Mode == SurvivalGameMode.ModeName);
+
+    public static IQueryable<Game> RankedLastBreath(this IQueryable<Game> games) =>
+        games.Saved().Where(g => g.Mode == LastBreathGameMode.ModeName);
 }

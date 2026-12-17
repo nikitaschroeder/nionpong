@@ -8,6 +8,7 @@ public static class LeaderboardEndpoints
             {
                 "timed" => Results.Ok(await LeaderboardQuery.TimedAsync(db)),
                 "survival" => Results.Ok(await LeaderboardQuery.SurvivalAsync(db)),
+                "last breath" => Results.Ok(await LeaderboardQuery.LastBreathAsync(db)),
                 _ => Results.NotFound(new { error = "Unknown game mode." })
             });
 }

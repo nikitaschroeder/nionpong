@@ -9,6 +9,8 @@ export class CupPyramid {
   readonly cupHits = input.required<Record<number, number>>();
   // The cup of a survival game that costs time, if any.
   readonly redCup = input<number | null>(null);
+  // The cup of a last breath game that gives the most time, if any.
+  readonly greenCup = input<number | null>(null);
   // The cups as they stand on the table.
   protected readonly rows = [[6, 5, 4], [3, 2], [1]];
 }

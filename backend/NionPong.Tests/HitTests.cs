@@ -5,6 +5,7 @@ using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.SignalR.Client;
 using Microsoft.Extensions.DependencyInjection;
 using NionPong.Api;
+using NionPong.Api.GameModes.LastBreath;
 using NionPong.Api.GameModes.Survival;
 using NionPong.Tests.Fakes;
 
@@ -30,7 +31,7 @@ public class HitEndpointTests : IDisposable
 
     public HitEndpointTests() =>
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
-            b.UseSetting("ConnectionStrings:Default", $"Data Source={_dbFile}"));
+            b.UseTestSettings(_dbFile));
 
     public void Dispose()
     {
@@ -71,13 +72,18 @@ public class HitEndpointTests : IDisposable
     public async Task Post_passes_the_hit_to_the_running_game()
     {
         var signals = new FakeSurvivalSignalSendService();
-        using var factory = _factory.WithWebHostBuilder(b =>
-            b.ConfigureServices(s => s.AddSingleton<ISurvivalSignalSendService>(signals)));
+        var lastBreath = new FakeLastBreathSignalSendService();
+        using var factory = _factory.WithWebHostBuilder(b => b.ConfigureServices(s =>
+        {
+            s.AddSingleton<ISurvivalSignalSendService>(signals);
+            s.AddSingleton<ILastBreathSignalSendService>(lastBreath);
+        }));
 
         await factory.CreateClient().PostAsJsonAsync("/api/hits", new { cupId = 4 });
 
         var signal = Assert.IsType<HitSignal>(Assert.Single(signals.Signals));
         Assert.Equal(4, signal.CupId);
+        Assert.Equal(signal, Assert.Single(lastBreath.Signals));
         var hits = await factory.CreateClient().GetFromJsonAsync<List<HitEvent>>("/api/hits");
         Assert.Equal(Assert.Single(hits!).ReceivedAt, signal.ReceivedAt);
     }

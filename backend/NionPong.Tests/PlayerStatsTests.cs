@@ -15,7 +15,7 @@ public class PlayerStatsTests : IDisposable
     public PlayerStatsTests()
     {
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
-            b.UseSetting("ConnectionStrings:Default", $"Data Source={_dbFile}"));
+            b.UseTestSettings(_dbFile));
         _client = _factory.CreateClient();
     }
 
@@ -50,7 +50,7 @@ public class PlayerStatsTests : IDisposable
         await db.SaveChangesAsync();
     }
 
-    private async Task AddSurvivalGame(int playerId, int seconds)
+    private async Task AddSurvivalGame(int playerId, int seconds, string mode = "Survival")
     {
         using var scope = _factory.Services.CreateScope();
         var db = scope.ServiceProvider.GetRequiredService<AppDbContext>();
@@ -58,7 +58,7 @@ public class PlayerStatsTests : IDisposable
         db.Games.Add(new Game
         {
             PlayerId = playerId,
-            Mode = "Survival",
+            Mode = mode,
             StartedAt = started,
             EndedAt = started.AddSeconds(seconds),
             SurvivedSeconds = seconds
@@ -168,5 +168,18 @@ public class PlayerStatsTests : IDisposable
 
         await AddGame(bob, 3);
         Assert.Equal(["Timed", "Survival"], (await Stats(bob))!.PlayedModes.Order(StringComparer.Ordinal).Reverse());
+    }
+
+    [Fact]
+    public async Task Last_breath_best_is_in_seconds_and_ranked_against_other_last_breath_players()
+    {
+        var bob = await AddPlayer("Bob");
+        await AddSurvivalGame(bob, 70, "Last Breath");
+        await AddSurvivalGame(await AddPlayer("Alice"), 90, "Last Breath");
+        await AddSurvivalGame(await AddPlayer("Cid"), 500);
+
+        var stats = (await Stats(bob))!;
+        Assert.Equal(new PersonalBest("Last Breath", 70, "seconds", 2, 2), Assert.Single(stats.Bests));
+        Assert.Equal(["Last Breath"], stats.PlayedModes);
     }
 }

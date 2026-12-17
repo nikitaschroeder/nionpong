@@ -1,7 +1,7 @@
 <section class="wrap">
   <app-section-head
     title="Pick a game"
-    text="Timed and Survival are the real games. The other modes are for testing the box."
+    text="Timed, Survival and Last Breath are the real games. The other modes are for testing the box."
   />
   @if (failed()) {
     <p class="error" role="alert">Could not load the game modes.</p>
@@ -34,8 +34,8 @@
         <span class="btn">Start a timed game</span>
       </a>
     }
-    @if (survival(); as mode) {
-      <a class="mode reveal" [style.--i]="0" [routerLink]="['/play', mode.name.toLowerCase()]">
+    @for (mode of real(); track mode.name; let i = $index) {
+      <a class="mode reveal" [style.--i]="i" [routerLink]="['/play', mode.name.toLowerCase()]">
         <img class="mini" [src]="'assets/games/' + mode.image" alt="" />
         <span>
           <b>{{ mode.name }}</b>
@@ -44,7 +44,11 @@
       </a>
     }
     @for (mode of tests(); track mode.name; let i = $index) {
-      <a class="mode reveal" [style.--i]="i + 1" [routerLink]="['/play', mode.name.toLowerCase()]">
+      <a
+        class="mode reveal"
+        [style.--i]="real().length + i"
+        [routerLink]="['/play', mode.name.toLowerCase()]"
+      >
         <span class="mini">
           <app-cup-icon />
         </span>

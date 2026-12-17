@@ -1,4 +1,5 @@
 using Microsoft.EntityFrameworkCore;
+using NionPong.Api.GameModes.LastBreath;
 using NionPong.Api.GameModes.Survival;
 
 namespace NionPong.Api;
@@ -7,10 +8,11 @@ public static class GameEndpoints
 {
     public static void MapGameEndpoints(this IEndpointRouteBuilder app)
     {
-        app.MapGet("/api/games/current", async (AppDbContext db, TimeProvider time, SurvivalRedCup redCup) =>
+        app.MapGet("/api/games/current", async (AppDbContext db, TimeProvider time, SurvivalRedCup redCup,
+            LastBreathGreenCup greenCup) =>
         {
             var game = await db.Games.Include(g => g.Player).SingleOrDefaultAsync(g => g.Open == true);
-            return game is null ? Results.NoContent() : Results.Ok(await GameStateQuery.LoadAsync(db, game, time, redCup));
+            return game is null ? Results.NoContent() : Results.Ok(await GameStateQuery.LoadAsync(db, game, time, redCup, greenCup));
         });
 
         app.MapPost("/api/games", async (StartGameRequest? req, IGameStartService start) =>

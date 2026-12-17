@@ -14,11 +14,16 @@ describe('CupPyramid', () => {
       await fixture.whenStable();
       return [...page.querySelectorAll('.cup.red')].map((c) => c.textContent);
     };
+    const greenCup = async (cup: number | null) => {
+      fixture.componentRef.setInput('greenCup', cup);
+      await fixture.whenStable();
+      return [...page.querySelectorAll('.cup.green')].map((c) => c.textContent);
+    };
     const hits = async (cupHits: Record<number, number>) => {
       fixture.componentRef.setInput('cupHits', cupHits);
       await fixture.whenStable();
     };
-    return { cups, lit, hits, redCup };
+    return { cups, lit, hits, redCup, greenCup };
   }
 
   it('shows the cups as they stand on the table', async () => {
@@ -43,5 +48,12 @@ describe('CupPyramid', () => {
     expect(await redCup(null)).toEqual([]);
     expect(await redCup(4)).toEqual(['4']);
     expect(await redCup(2)).toEqual(['2']);
+  });
+
+  it('shows the green cup and moves it', async () => {
+    const { greenCup } = await setup();
+    expect(await greenCup(null)).toEqual([]);
+    expect(await greenCup(4)).toEqual(['4']);
+    expect(await greenCup(1)).toEqual(['1']);
   });
 });

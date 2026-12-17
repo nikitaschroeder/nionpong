@@ -13,6 +13,7 @@ export class HitsConnection {
   private readonly hits = new Subject<number>();
   private readonly timeChanges = new Subject<TimeChange>();
   private readonly redCupMoves = new Subject<void>();
+  private readonly greenCupMoves = new Subject<void>();
   private readonly gameEnds = new Subject<void>();
   private readonly connects = new Subject<void>();
   private readonly closed = signal(false);
@@ -30,6 +31,7 @@ export class HitsConnection {
   );
   readonly timeChanged$ = this.timeChanges.asObservable();
   readonly redCupMoved$ = this.redCupMoves.asObservable();
+  readonly greenCupMoved$ = this.greenCupMoves.asObservable();
   readonly gameEnded$ = this.gameEnds.asObservable();
   // Emits after the first connect and after every reconnect.
   readonly connected$ = this.connects.asObservable();
@@ -44,6 +46,7 @@ export class HitsConnection {
     connection.on('HitReceived', ({ cupId }: { cupId: number }) => this.hits.next(cupId));
     connection.on('TimeChanged', (change: TimeChange) => this.timeChanges.next(change));
     connection.on('RedCupMoved', () => this.redCupMoves.next());
+    connection.on('GreenCupMoved', () => this.greenCupMoves.next());
     connection.on('GameEnded', () => this.gameEnds.next());
     connection.onreconnected(() => this.connects.next());
     connection.onclose(() => this.closed.set(true));

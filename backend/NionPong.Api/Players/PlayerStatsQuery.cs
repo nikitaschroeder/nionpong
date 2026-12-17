@@ -1,6 +1,7 @@
 using System.Linq.Expressions;
 using Microsoft.EntityFrameworkCore;
 using NionPong.Api.GameModes;
+using NionPong.Api.GameModes.LastBreath;
 using NionPong.Api.GameModes.Survival;
 
 namespace NionPong.Api;
@@ -19,7 +20,9 @@ public static class PlayerStatsQuery
         var timed = await BestAsync(TimedGameMode.ModeName, "hits", playerId, db.Games.Ranked(), g => g.HitCount!.Value);
         var survival = await BestAsync(SurvivalGameMode.ModeName, "seconds", playerId, db.Games.RankedSurvival(),
             g => g.SurvivedSeconds!.Value);
-        return new PlayerStats(games, lastPlayed, new[] { timed, survival }.OfType<PersonalBest>().ToList(), modes);
+        var lastBreath = await BestAsync(LastBreathGameMode.ModeName, "seconds", playerId, db.Games.RankedLastBreath(),
+            g => g.SurvivedSeconds!.Value);
+        return new PlayerStats(games, lastPlayed, new[] { timed, survival, lastBreath }.OfType<PersonalBest>().ToList(), modes);
     }
 
     private static async Task<PersonalBest?> BestAsync(string mode, string unit, int playerId,

@@ -28,18 +28,20 @@ export interface GameState {
   id: number;
   playerName: string;
   mode: string;
-  // Null for survival.
+  // Null for survival and last breath.
   minutes: number | null;
   remainingMs: number;
   hits: number;
   // The red cup of a survival game, once it is picked.
   redCup: number | null;
+  // The green cup of a last breath game.
+  greenCup: number | null;
 }
 
 export interface LeaderboardEntry {
   playerId: number;
   playerName: string;
-  // Hits for timed, seconds for survival.
+  // Hits for timed, seconds for survival and last breath.
   score: number;
 }
 

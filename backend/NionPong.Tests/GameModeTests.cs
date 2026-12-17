@@ -19,17 +19,18 @@ public class GameModeTests : IDisposable
     {
         using var factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b => b
             .UseEnvironment(environment)
-            .UseSetting("ConnectionStrings:Default", $"Data Source={_dbFile}"));
+            .UseTestSettings(_dbFile));
         return (await factory.CreateClient().GetFromJsonAsync<List<GameModeResponse>>("/api/game-modes"))!;
     }
 
     [Fact]
-    public async Task Production_offers_the_timed_and_survival_modes()
+    public async Task Production_offers_the_timed_survival_and_last_breath_modes()
     {
         var modes = await Modes("Production");
-        Assert.Equal(["Timed", "Survival"], modes.Select(m => m.Name));
+        Assert.Equal(["Timed", "Survival", "Last Breath"], modes.Select(m => m.Name));
         Assert.Equal(new("Timed", "Hit as many cups as you can in the time.", "timed.svg"), modes[0]);
         Assert.Equal("survival.svg", modes[1].Image);
+        Assert.Equal("lastbreath.svg", modes[2].Image);
     }
 
     [Fact]
@@ -37,9 +38,9 @@ public class GameModeTests : IDisposable
     {
         var names = (await Modes("Development")).Select(m => m.Name).ToList();
 
-        Assert.Equal(["Timed", "Survival", "Dummy-A", "Dummy-B", "Dummy-C"], names);
+        Assert.Equal(["Timed", "Survival", "Last Breath", "Dummy-A", "Dummy-B", "Dummy-C"], names);
         Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         // A name is part of the URL.
-        Assert.All(names, n => Assert.Matches("^[A-Za-z0-9-]+$", n));
+        Assert.All(names, n => Assert.Matches("^[A-Za-z0-9 -]+$", n));
     }
 }

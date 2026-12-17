@@ -17,7 +17,7 @@ public class GameEndpointTests : IDisposable
     public GameEndpointTests()
     {
         _factory = new WebApplicationFactory<Program>().WithWebHostBuilder(b =>
-            b.UseSetting("ConnectionStrings:Default", $"Data Source={_dbFile}"));
+            b.UseTestSettings(_dbFile));
         _client = _factory.CreateClient();
     }
 
@@ -100,6 +100,7 @@ public class GameEndpointTests : IDisposable
     [InlineData("{\"playerId\":1,\"mode\":\"timed\",\"minutes\":100000000}")]
     [InlineData("{\"playerId\":999,\"mode\":\"timed\",\"minutes\":1}")]
     [InlineData("{\"playerId\":999,\"mode\":\"survival\"}")]
+    [InlineData("{\"playerId\":999,\"mode\":\"last breath\"}")]
     public async Task Start_rejects_bad_input(string json)
     {
         await AddPlayer("Bob");
@@ -205,6 +206,7 @@ public class GameEndpointTests : IDisposable
 
         Assert.Equal([new(bob, "Bob", 5), new(alice, "Alice", 3)], (await Leaderboard())!);
         Assert.Empty((await Leaderboard("survival"))!);
+        Assert.Empty((await Leaderboard("last%20breath"))!);
         Assert.Equal(HttpStatusCode.NotFound, (await _client.GetAsync("/api/leaderboard/chess")).StatusCode);
         await WithDb(db =>
         {
@@ -237,6 +239,34 @@ public class GameEndpointTests : IDisposable
             state = await Current();
         }
         Assert.InRange(state!.RedCup!.Value, 1, 6);
+
+        var timed = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "timed", minutes = 1 });
+        Assert.Equal(HttpStatusCode.Conflict, timed.StatusCode);
+        Assert.Equal(HttpStatusCode.Conflict, (await End(game.Id, true)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await End(game.Id, false)).StatusCode);
+        Assert.Equal(HttpStatusCode.NoContent, (await _client.GetAsync("/api/games/current")).StatusCode);
+    }
+
+    [Fact]
+    public async Task Last_breath_game_has_a_60_s_clock_a_green_cup_and_blocks_other_games()
+    {
+        var bob = await AddPlayer("Bob");
+        var res = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "Last Breath" });
+        Assert.Equal(HttpStatusCode.Created, res.StatusCode);
+        var game = (await res.Content.ReadFromJsonAsync<GameState>())!;
+
+        Assert.Equal(("Last Breath", (int?)null), (game.Mode, game.Minutes));
+        Assert.InRange(game.RemainingMs, 59_000, 60_000);
+
+        // The runner picks the green cup shortly after the start.
+        GameState? state = null;
+        for (var i = 0; i < 100 && state?.GreenCup is null; i++)
+        {
+            await Task.Delay(20);
+            state = await Current();
+        }
+        Assert.InRange(state!.GreenCup!.Value, 1, 6);
+        Assert.Null(state.RedCup);
 
         var timed = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "timed", minutes = 1 });
         Assert.Equal(HttpStatusCode.Conflict, timed.StatusCode);

@@ -16,6 +16,7 @@ describe('CurrentGame', () => {
     remainingMs: 500,
     hits: 0,
     redCup: null,
+    greenCup: null,
   };
   const url = '/api/games/current';
 
@@ -103,5 +104,21 @@ describe('CurrentGame', () => {
       mode: 'survival',
       minutes: null,
     });
+  });
+
+  it('refetches when the green cup moves, and only discards last breath games', () => {
+    const { current, http, handler } = setup('last breath');
+    const lastBreath = { ...running, mode: 'Last Breath', minutes: null };
+    http.expectOne(url).flush({ ...lastBreath, greenCup: 2 });
+    expect(current.game()?.greenCup).toBe(2);
+
+    handler('GreenCupMoved')();
+    http.expectOne(url).flush({ ...lastBreath, greenCup: 5 });
+    expect(current.game()?.greenCup).toBe(5);
+
+    vi.advanceTimersByTime(1000);
+    http.expectOne(url).flush({ ...lastBreath, remainingMs: 0 });
+    current.end(7);
+    expect(http.expectOne('/api/games/7/end').request.body).toEqual({ save: false });
   });
 });

@@ -35,12 +35,17 @@ public class SurvivalGameRunnerTests
 
         host.Time.Advance(Step);
         await SurvivalTestHost.Eventually(() => host.LightUp.Calls.Length == 2);
+        // The runner sets the next move time after the LEDs. A hit is handled after that, so it is the marker.
+        await host.Hit(5);
+        await host.WaitForRemainingMs(28_000);
         host.Time.Advance(Step);
         await SurvivalTestHost.Eventually(() => host.LightUp.Calls.Length == 3);
 
         Assert.Equal([2, 4, 3], host.LightUp.Calls.Select(c => c.CupId));
         // The picker is told the current cup each time, so it can avoid it.
         Assert.Equal([null, 2, 4], host.Pick.Asked);
+        // The old cup is turned off after the new one is lit.
+        await SurvivalTestHost.Eventually(() => host.TurnOff.Calls.Length == 7);
         Assert.Equal([2, 4], host.TurnOff.Calls.TakeLast(2));
         await SurvivalTestHost.Eventually(async () => (await host.Current())?.RedCup == 3);
     }
