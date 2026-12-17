@@ -5,7 +5,7 @@ namespace NionPong.Api;
 
 public static class LeaderboardQuery
 {
-    public static Task<List<LeaderboardEntry>> TimedAsync(AppDbContext db) =>
+    public static Task<List<LeaderboardEntry>> MinuteRushAsync(AppDbContext db) =>
         BestPerPlayerAsync(db.Games.Ranked(), g => g.HitCount!.Value);
 
     public static Task<List<LeaderboardEntry>> SurvivalAsync(AppDbContext db) =>

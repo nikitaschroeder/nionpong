@@ -44,7 +44,7 @@ export interface GameState {
 export interface LeaderboardEntry {
   playerId: number;
   playerName: string;
-  // Hits for timed, seconds for survival and last breath.
+  // Hits for minute rush, seconds for survival and last breath.
   score: number;
 }
 

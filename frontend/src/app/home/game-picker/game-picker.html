@@ -1,14 +1,14 @@
 <section class="wrap">
   <app-section-head
     title="Pick a game"
-    text="Timed, Survival and Last Breath are the real games. The other modes are for testing the box."
+    text="Minute Rush, Survival and Last Breath are the real games. The other modes are for testing the box."
   />
   @if (failed()) {
     <p class="error" role="alert">Could not load the game modes.</p>
   }
   <div class="bento">
-    @if (timed(); as mode) {
-      <a class="timed reveal" [routerLink]="['/play', mode.name.toLowerCase()]">
+    @if (minuteRush(); as mode) {
+      <a class="rush reveal" [routerLink]="['/play', mode.name.toLowerCase()]">
         <svg class="watch" viewBox="0 0 300 300" aria-hidden="true">
           <rect x="125" y="8" width="50" height="22" rx="8" fill="#fff4e4" />
           <rect x="143" y="26" width="14" height="22" fill="#fff4e4" />
@@ -31,7 +31,7 @@
         </svg>
         <h3>{{ mode.name }}</h3>
         <p>{{ mode.description }}</p>
-        <span class="btn">Start a timed game</span>
+        <span class="btn">Start a Minute Rush game</span>
       </a>
     }
     @for (mode of real(); track mode.name; let i = $index) {

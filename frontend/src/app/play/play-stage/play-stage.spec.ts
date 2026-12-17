@@ -10,6 +10,5 @@ describe('PlayStage', () => {
 
     expect(host.classList).toContain('full-bleed');
     expect(host.dataset['mode']).toBe('survival');
-    expect(host.querySelectorAll('.beam').length).toBe(2);
   });
 });

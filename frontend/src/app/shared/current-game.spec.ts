@@ -12,7 +12,7 @@ describe('CurrentGame', () => {
     id: 7,
     playerId: 1,
     playerName: 'Bob',
-    mode: 'Timed',
+    mode: 'Minute Rush',
     minutes: 1,
     remainingMs: 500,
     hits: 0,
@@ -29,7 +29,7 @@ describe('CurrentGame', () => {
     vi.restoreAllMocks();
   });
 
-  function setup(mode = 'timed') {
+  function setup(mode = 'minute rush') {
     const on = vi.spyOn(HubConnection.prototype, 'on');
     vi.spyOn(HubConnection.prototype, 'start').mockReturnValue(new Promise<void>(() => {}));
     TestBed.configureTestingModule({
@@ -117,11 +117,10 @@ describe('CurrentGame', () => {
     http.expectOne(url).flush({ ...running, mode: 'Survival', minutes: null, remainingMs: 0 });
     current.end(7);
     expect(http.expectOne('/api/games/7/end').request.body).toEqual({ save: false });
-    current.start(1, null);
+    current.start(1);
     expect(http.expectOne('/api/games').request.body).toEqual({
       playerId: 1,
       mode: 'survival',
-      minutes: null,
     });
   });
 

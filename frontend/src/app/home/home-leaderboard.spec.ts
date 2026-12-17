@@ -11,7 +11,9 @@ describe('HomeLeaderboard', () => {
     });
     const leaderboard = TestBed.inject(HomeLeaderboard);
     TestBed.tick();
-    const request = TestBed.inject(HttpTestingController).expectOne('/api/leaderboard/timed');
+    const request = TestBed.inject(HttpTestingController).expectOne(
+      '/api/leaderboard/minute%20rush',
+    );
     return { leaderboard, request, settle: () => TestBed.inject(ApplicationRef).whenStable() };
   }
 

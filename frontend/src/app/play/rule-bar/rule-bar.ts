@@ -10,8 +10,6 @@ import { ruleLabels } from '../mode-rules';
 })
 export class RuleBar {
   readonly mode = input.required<GameModeKey>();
-  // The length of a timed game.
-  readonly minutes = input<number | null>(null);
 
-  protected readonly rules = computed(() => ruleLabels(this.mode(), this.minutes()));
+  protected readonly rules = computed(() => ruleLabels(this.mode()));
 }

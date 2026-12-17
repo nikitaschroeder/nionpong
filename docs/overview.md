@@ -35,7 +35,7 @@ Angular frontend                  ESP32 cup LEDs
 - **Raw hit events are stored.** Results can be recalculated later and games can be replayed for debugging.
 - **Survival rules.** The game starts with 30 s. One cup is red and moves to another cup every 5 s. Hitting any other cup adds 3 s, hitting the red cup removes 5 s, and the game ends at 0 s (the score is the seconds survived).
 - **Last Breath rules.** The game starts with 60 s that drain in real time and ends at 0 s (the score is the seconds survived). One cup is green. Hitting any other cup adds 1 s, hitting the green cup adds 5 s (not stacked) and picks a new green cup at once. A green cup that is not hit within 5 s moves to another cup, without a penalty.
-- **Games and leaderboards.** `POST /api/games` takes `{ playerId, mode, minutes }` with `mode` `timed`, `survival` or `last breath` (`minutes` only for timed). `GET /api/leaderboard/{mode}` returns `{ playerId, playerName, score }` per player: hits for timed, seconds for survival and last breath (the old `GET /api/leaderboard` is gone).
+- **Games and leaderboards.** `POST /api/games` takes `{ playerId, mode }` with `mode` `minute rush`, `survival` or `last breath` (a minute rush game always lasts one minute). `GET /api/leaderboard/{mode}` returns `{ playerId, playerName, score }` per player: hits for minute rush, seconds for survival and last breath (the old `GET /api/leaderboard` is gone).
 - **Live updates use SignalR**, not polling.
 
 ## MQTT topics

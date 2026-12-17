@@ -1,4 +1,4 @@
-import { GameModeKey, LASTBREATH_MODE, SURVIVAL_MODE, TIMED_MODE } from '../shared/game-mode';
+import { GameModeKey, LASTBREATH_MODE, SURVIVAL_MODE, MINUTE_RUSH_MODE } from '../shared/game-mode';
 
 export interface Rule {
   value: string;
@@ -19,9 +19,9 @@ interface ModeRules {
 
 // The only place the numbers of the rules live on this side; the server has the real ones.
 export const MODE_RULES: Record<GameModeKey, ModeRules> = {
-  [TIMED_MODE]: {
-    title: 'Timed',
-    explanation: 'Hit as many cups as you can before the time runs out. Your score is your hits.',
+  [MINUTE_RUSH_MODE]: {
+    title: 'Minute Rush',
+    explanation: 'Hit as many cups as you can in one minute. Your score is your hits.',
     startSeconds: null,
     anyCupSeconds: null,
     specialDeltaSeconds: null,
@@ -45,6 +45,9 @@ export const MODE_RULES: Record<GameModeKey, ModeRules> = {
   },
 };
 
+// Every Minute Rush game lasts this long; mirrors RankedMinutes in backend RankedGames.cs.
+export const MINUTE_RUSH_MINUTES = 1;
+
 export const signedSeconds = (seconds: number) =>
   `${seconds < 0 ? '−' : '+'}${Math.abs(seconds)} s`;
 
@@ -67,11 +70,11 @@ export function cupRules(mode: GameModeKey): Rule[] {
 }
 
 // The rules as numbers, in the order of the rule bar.
-export function ruleLabels(mode: GameModeKey, minutes: number | null = null): Rule[] {
+export function ruleLabels(mode: GameModeKey): Rule[] {
   const { startSeconds, moveIntervalSeconds } = MODE_RULES[mode];
   if (startSeconds === null || moveIntervalSeconds === null) {
     return [
-      { value: minutes === null ? '–' : `${minutes} min`, label: 'game length' },
+      { value: `${MINUTE_RUSH_MINUTES} min`, label: 'game length' },
       { value: '1 hit', label: 'for every cup' },
     ];
   }
@@ -86,7 +89,7 @@ export function ruleLabels(mode: GameModeKey, minutes: number | null = null): Ru
 
 // The line under the cups.
 export function caption(mode: GameModeKey, specialCup: number | null): string {
-  if (mode === TIMED_MODE) return 'Every cup counts the same.';
+  if (mode === MINUTE_RUSH_MODE) return 'Every cup counts the same.';
   if (specialCup === null) return '';
   if (mode === SURVIVAL_MODE) return `Avoid cup ${specialCup}.`;
   return `Hit cup ${specialCup} for ${signedSeconds(MODE_RULES[mode].specialDeltaSeconds!)}.`;

@@ -11,7 +11,7 @@ import { RecordGoal } from '../record-goal';
 export class RecordTrack {
   readonly current = input.required<number>();
   readonly goal = input.required<RecordGoal>();
-  readonly unit = input<'hits' | 'seconds'>('hits');
+  readonly unit = input.required<'hits' | 'seconds'>();
 
   protected readonly record = computed(() => {
     const goal = this.goal();

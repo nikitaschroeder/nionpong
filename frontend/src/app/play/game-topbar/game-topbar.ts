@@ -11,7 +11,7 @@ import { PlayerAvatar } from '../../shared/player-avatar/player-avatar';
 })
 export class GameTopbar {
   readonly playerName = input.required<string>();
-  // "Timed", "Survival" or "Last Breath".
+  // "Minute Rush", "Survival" or "Last Breath".
   readonly modeLabel = input.required<string>();
   readonly timeUp = input.required<boolean>();
   readonly busy = input.required<boolean>();

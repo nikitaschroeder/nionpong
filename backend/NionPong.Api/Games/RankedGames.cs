@@ -12,7 +12,7 @@ public static class RankedGames
     public static IQueryable<Game> Saved(this IQueryable<Game> games) => games.Where(g => g.Open == null);
 
     public static IQueryable<Game> Ranked(this IQueryable<Game> games) =>
-        games.Saved().Where(g => g.Mode == TimedGameMode.ModeName && g.Minutes == RankedMinutes);
+        games.Saved().Where(g => g.Mode == MinuteRushGameMode.ModeName && g.Minutes == RankedMinutes);
 
     public static IQueryable<Game> RankedSurvival(this IQueryable<Game> games) =>
         games.Saved().Where(g => g.Mode == SurvivalGameMode.ModeName);

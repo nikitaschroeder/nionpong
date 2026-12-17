@@ -3,11 +3,11 @@ import { provideRouter, Router } from '@angular/router';
 import { routes } from './app.routes';
 import { LastBreath } from './play/last-breath/last-breath';
 import { NoGame } from './play/no-game/no-game';
-import { Timed } from './play/timed/timed';
+import { MinuteRush } from './play/minute-rush/minute-rush';
 
 describe('routes', () => {
   it.each([
-    ['/play/timed', Timed],
+    ['/play/minute%20rush', MinuteRush],
     ['/play/last%20breath', LastBreath],
     ['/play/dummy-a', NoGame],
   ])('shows the right page for %s', async (url, page) => {

@@ -46,7 +46,7 @@ function setup(game: object | null) {
 }
 
 describe('LastBreath', () => {
-  it('shows the idle form without minutes and the record card', () => {
+  it('shows the idle form without a length and the record card', () => {
     const { page } = setup(null);
     http.expectOne('/api/players').flush([{ id: 1, name: 'Ann' }]);
     http.expectOne('/api/leaderboard/last breath').flush([]);
@@ -82,9 +82,11 @@ describe('LastBreath', () => {
     expect(http.expectOne('/api/games/7/end').request.body).toEqual({ save: false });
   });
 
-  it('links to the running timed game instead of the form', () => {
-    const { page } = setup({ ...running, mode: 'Timed', minutes: 1, greenCup: null });
-    expect(page.querySelector('app-other-game a')!.getAttribute('href')).toBe('/play/timed');
+  it('links to the running Minute Rush game instead of the form', () => {
+    const { page } = setup({ ...running, mode: 'Minute Rush', minutes: 1, greenCup: null });
+    expect(page.querySelector('app-other-game a')!.getAttribute('href')).toBe(
+      '/play/minute%20rush',
+    );
     expect(page.querySelector('app-new-game-form')).toBeNull();
   });
 });

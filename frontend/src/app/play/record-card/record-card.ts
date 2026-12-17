@@ -13,7 +13,7 @@ import { PlayerAvatar } from '../../shared/player-avatar/player-avatar';
 export class RecordCard {
   // Best first, as the server sends them.
   readonly entries = input.required<LeaderboardEntry[]>();
-  readonly unit = input<'hits' | 'seconds'>('hits');
+  readonly unit = input.required<'hits' | 'seconds'>();
 
   protected readonly holder = computed(() => this.entries()[0] ?? null);
   protected readonly others = computed(() => this.entries().slice(1, 4));

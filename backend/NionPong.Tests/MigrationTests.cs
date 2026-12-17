@@ -20,7 +20,7 @@ public class MigrationTests : IDisposable
         new(new DbContextOptionsBuilder<AppDbContext>().UseSqlite($"Data Source={_dbFile}").Options);
 
     [Fact]
-    public async Task AddGameMode_keeps_existing_games_as_timed()
+    public async Task RenameTimedToMinuteRush_renames_existing_timed_games_to_minute_rush()
     {
         await using var db = Db();
         var migrator = db.GetService<IMigrator>();
@@ -35,9 +35,9 @@ public class MigrationTests : IDisposable
 
         var games = await db.Games.OrderBy(g => g.Minutes).ToListAsync();
         Assert.Equal([5, 7], games.Select(g => g.Minutes));
-        Assert.All(games, g => Assert.Equal("Timed", g.Mode));
+        Assert.All(games, g => Assert.Equal("Minute Rush", g.Mode));
         Assert.Equal([null, true], games.Select(g => g.Open));
         await Assert.ThrowsAnyAsync<Exception>(() => db.Database.ExecuteSqlRawAsync(
-            "INSERT INTO Games (PlayerId, Minutes, Open, StartedAt, Mode) VALUES (1, 3, 1, '2026-12-12 12:00:00', 'Timed')"));
+            "INSERT INTO Games (PlayerId, Minutes, Open, StartedAt, Mode) VALUES (1, 3, 1, '2026-12-12 12:00:00', 'Minute Rush')"));
     }
 }

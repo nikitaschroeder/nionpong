@@ -3,7 +3,7 @@ import { clockText } from '../../clock-text';
 
 const CIRCUMFERENCE = 2 * Math.PI * 46;
 
-// The hits of a timed game, big, with the time left draining around them.
+// The hits of a Minute Rush game, big, with the time left draining around them.
 @Component({
   selector: 'app-score-ring',
   templateUrl: './score-ring.html',

@@ -5,7 +5,13 @@ import { GameTopbar } from './game-topbar';
 describe('GameTopbar', () => {
   async function setup(inputs: Record<string, unknown> = {}) {
     const fixture = TestBed.createComponent(GameTopbar);
-    const all = { playerName: 'Bob', modeLabel: 'Timed', timeUp: false, busy: false, ...inputs };
+    const all = {
+      playerName: 'Bob',
+      modeLabel: 'Minute Rush',
+      timeUp: false,
+      busy: false,
+      ...inputs,
+    };
     for (const [name, value] of Object.entries(all)) fixture.componentRef.setInput(name, value);
     await fixture.whenStable();
     return { fixture, page: fixture.nativeElement as HTMLElement };
@@ -14,7 +20,7 @@ describe('GameTopbar', () => {
   it('names the player and the mode', async () => {
     const { page } = await setup();
     expect(page.textContent).toContain('Bob');
-    expect(page.textContent).toContain('Timed game running');
+    expect(page.textContent).toContain('Minute Rush game running');
     expect(page.textContent).toContain('Ending before time is up discards the game.');
   });
 

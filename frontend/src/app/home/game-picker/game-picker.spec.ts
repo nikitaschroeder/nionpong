@@ -14,18 +14,18 @@ describe('GamePicker', () => {
     return fixture.nativeElement as HTMLElement;
   }
 
-  it('makes Timed the big card and the other modes test rows', async () => {
-    const page = await render(['Dummy-A', 'TIMED']);
+  it('makes Minute Rush the big card and the other modes test rows', async () => {
+    const page = await render(['Dummy-A', 'MINUTE RUSH']);
 
-    const timed = page.querySelector('a.timed')!;
-    expect(timed.getAttribute('href')).toBe('/play/timed');
+    const rush = page.querySelector('a.rush')!;
+    expect(rush.getAttribute('href')).toBe('/play/minute%20rush');
     const rows = [...page.querySelectorAll('a.mode')];
     expect(rows.map((row) => row.getAttribute('href'))).toEqual(['/play/dummy-a']);
     expect(rows[0].textContent).toContain('Test');
   });
 
   it('shows Survival and Last Breath as real modes without the test tag', async () => {
-    const page = await render(['Timed', 'Survival', 'Last Breath', 'Dummy-A']);
+    const page = await render(['Minute Rush', 'Survival', 'Last Breath', 'Dummy-A']);
 
     const rows = [...page.querySelectorAll('a.mode')];
     expect(rows.map((row) => row.getAttribute('href'))).toEqual([

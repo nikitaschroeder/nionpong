@@ -27,8 +27,7 @@ form {
   padding: 4px 8px 4px 4px;
 }
 
-.picker:focus-within,
-.minutes input:focus-visible {
+.picker:focus-within {
   outline: 3px solid var(--amber);
   outline-offset: 3px;
 }
@@ -39,25 +38,6 @@ form {
   gap: 12px;
   --player-avatar-size: 46px;
   --player-avatar-font: 700 16px/1 'Poppins', sans-serif;
-}
-
-.minutes {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  color: var(--muted-on-ink);
-}
-
-.minutes input {
-  width: 4.5rem;
-  padding: 10px 12px;
-  border: 1px solid #ffffff38;
-  border-radius: 99px;
-  background: transparent;
-  color: var(--cream);
-  font:
-    600 16px/1 'Poppins',
-    sans-serif;
 }
 
 button {

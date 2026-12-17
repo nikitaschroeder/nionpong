@@ -2,10 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { RuleBar } from './rule-bar';
 
 describe('RuleBar', () => {
-  async function setup(mode: string, minutes: number | null = null) {
+  async function setup(mode: string) {
     const fixture = TestBed.createComponent(RuleBar);
     fixture.componentRef.setInput('mode', mode);
-    fixture.componentRef.setInput('minutes', minutes);
     await fixture.whenStable();
     return [...(fixture.nativeElement as HTMLElement).querySelectorAll('div')];
   }
@@ -26,9 +25,9 @@ describe('RuleBar', () => {
     expect(rules[1].querySelector('.bad')).toBeNull();
   });
 
-  it('shows the game length of a timed game', async () => {
-    const rules = await setup('timed', 3);
-    expect(rules[0].textContent).toContain('3 min');
+  it('shows the fixed game length of Minute Rush', async () => {
+    const rules = await setup('minute rush');
+    expect(rules[0].textContent).toContain('1 min');
     expect(rules.length).toBe(2);
   });
 });

@@ -1,5 +1,5 @@
 import { Component, input } from '@angular/core';
-import { GameModeKey, TIMED_MODE } from '../../shared/game-mode';
+import { GameModeKey, MINUTE_RUSH_MODE } from '../../shared/game-mode';
 
 // The dark stage of a game page: backdrop, light beams, floor and grain, tinted by the mode.
 @Component({
@@ -9,5 +9,5 @@ import { GameModeKey, TIMED_MODE } from '../../shared/game-mode';
   host: { class: 'full-bleed', '[attr.data-mode]': 'mode()' },
 })
 export class PlayStage {
-  readonly mode = input<GameModeKey>(TIMED_MODE);
+  readonly mode = input<GameModeKey>(MINUTE_RUSH_MODE);
 }

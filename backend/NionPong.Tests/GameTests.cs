@@ -34,9 +34,9 @@ public class GameEndpointTests : IDisposable
         return (await res.Content.ReadFromJsonAsync<Player>())!.Id;
     }
 
-    private async Task<GameState> Start(int playerId, int minutes = 1)
+    private async Task<GameState> Start(int playerId)
     {
-        var res = await _client.PostAsJsonAsync("/api/games", new { playerId, mode = "timed", minutes });
+        var res = await _client.PostAsJsonAsync("/api/games", new { playerId, mode = "minute rush" });
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
         return (await res.Content.ReadFromJsonAsync<GameState>())!;
     }
@@ -46,7 +46,7 @@ public class GameEndpointTests : IDisposable
 
     private Task<GameState?> Current() => _client.GetFromJsonAsync<GameState>("/api/games/current");
 
-    private Task<List<LeaderboardEntry>?> Leaderboard(string mode = "timed") =>
+    private Task<List<LeaderboardEntry>?> Leaderboard(string mode = "minute%20rush") =>
         _client.GetFromJsonAsync<List<LeaderboardEntry>>($"/api/leaderboard/{mode}");
 
     private async Task WithDb(Func<AppDbContext, Task> action)
@@ -64,10 +64,10 @@ public class GameEndpointTests : IDisposable
         await db.SaveChangesAsync();
     });
 
-    private async Task PlayFinished(int playerId, int hits, int minutes = 1)
+    private async Task PlayFinished(int playerId, int hits)
     {
-        var game = await Start(playerId, minutes);
-        await Rewind(game.Id, TimeSpan.FromMinutes(minutes + 1),
+        var game = await Start(playerId);
+        await Rewind(game.Id, TimeSpan.FromMinutes(2),
             Enumerable.Repeat(TimeSpan.FromSeconds(1), hits).ToArray());
         // Earlier games share the same clock range, so clear their hits afterwards.
         Assert.Equal(HttpStatusCode.NoContent, (await End(game.Id, true)).StatusCode);
@@ -93,12 +93,10 @@ public class GameEndpointTests : IDisposable
 
     [Theory]
     [InlineData("{}")]
-    [InlineData("{\"playerId\":1,\"minutes\":1}")]
-    [InlineData("{\"playerId\":1,\"mode\":\"chess\",\"minutes\":1}")]
-    [InlineData("{\"playerId\":1,\"mode\":\"timed\",\"minutes\":0}")]
-    [InlineData("{\"playerId\":1,\"mode\":\"timed\",\"minutes\":1.5}")]
-    [InlineData("{\"playerId\":1,\"mode\":\"timed\",\"minutes\":100000000}")]
-    [InlineData("{\"playerId\":999,\"mode\":\"timed\",\"minutes\":1}")]
+    [InlineData("{\"playerId\":1}")]
+    [InlineData("{\"playerId\":1,\"mode\":\"chess\"}")]
+    [InlineData("{\"playerId\":1,\"mode\":\"timed\"}")]
+    [InlineData("{\"playerId\":999,\"mode\":\"minute rush\"}")]
     [InlineData("{\"playerId\":999,\"mode\":\"survival\"}")]
     [InlineData("{\"playerId\":999,\"mode\":\"last breath\"}")]
     public async Task Start_rejects_bad_input(string json)
@@ -116,7 +114,7 @@ public class GameEndpointTests : IDisposable
         Assert.Equal(HttpStatusCode.NoContent, (await _client.GetAsync("/api/games/current")).StatusCode);
         var game = await Start(bob);
 
-        var second = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "timed", minutes = 1 });
+        var second = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "minute rush" });
         Assert.Equal(HttpStatusCode.Conflict, second.StatusCode);
         Assert.Equal(game.Id, (await Current())!.Id);
     }
@@ -184,7 +182,7 @@ public class GameEndpointTests : IDisposable
     }
 
     [Fact]
-    public async Task Ending_a_timed_game_tells_the_clients()
+    public async Task Ending_a_minute_rush_game_tells_the_clients()
     {
         var ended = new TaskCompletionSource();
         var conn = new HubConnectionBuilder()
@@ -213,7 +211,16 @@ public class GameEndpointTests : IDisposable
         await PlayFinished(bob, 5);
         await PlayFinished(bob, 1);
         await PlayFinished(alice, 3);
-        await PlayFinished(alice, 9, minutes: 2);
+        // A game of another length from before the mode was fixed at one minute.
+        await WithDb(async db =>
+        {
+            db.Games.Add(new Game
+            {
+                PlayerId = alice, Minutes = 2, StartedAt = DateTime.UtcNow.AddMinutes(-5),
+                EndedAt = DateTime.UtcNow.AddMinutes(-3), HitCount = 9, Open = null
+            });
+            await db.SaveChangesAsync();
+        });
 
         Assert.Equal([new(bob, "Bob", 5), new(alice, "Alice", 3)], (await Leaderboard())!);
         Assert.Empty((await Leaderboard("survival"))!);
@@ -228,7 +235,7 @@ public class GameEndpointTests : IDisposable
 
     private async Task<GameState> StartSurvival(int playerId)
     {
-        var res = await _client.PostAsJsonAsync("/api/games", new { playerId, mode = "Survival", minutes = 7 });
+        var res = await _client.PostAsJsonAsync("/api/games", new { playerId, mode = "Survival" });
         Assert.Equal(HttpStatusCode.Created, res.StatusCode);
         return (await res.Content.ReadFromJsonAsync<GameState>())!;
     }
@@ -251,7 +258,7 @@ public class GameEndpointTests : IDisposable
         }
         Assert.InRange(state!.RedCup!.Value, 1, 6);
 
-        var timed = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "timed", minutes = 1 });
+        var timed = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "minute rush" });
         Assert.Equal(HttpStatusCode.Conflict, timed.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await End(game.Id, true)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await End(game.Id, false)).StatusCode);
@@ -279,7 +286,7 @@ public class GameEndpointTests : IDisposable
         Assert.InRange(state!.GreenCup!.Value, 1, 6);
         Assert.Null(state.RedCup);
 
-        var timed = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "timed", minutes = 1 });
+        var timed = await _client.PostAsJsonAsync("/api/games", new { playerId = bob, mode = "minute rush" });
         Assert.Equal(HttpStatusCode.Conflict, timed.StatusCode);
         Assert.Equal(HttpStatusCode.Conflict, (await End(game.Id, true)).StatusCode);
         Assert.Equal(HttpStatusCode.NoContent, (await End(game.Id, false)).StatusCode);

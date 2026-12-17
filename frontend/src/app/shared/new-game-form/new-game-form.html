@@ -15,18 +15,5 @@
       <mat-option [value]="p.id">{{ p.name }}</mat-option>
     }
   </mat-select>
-  @if (withMinutes()) {
-    <label class="minutes">
-      <input
-        name="minutes"
-        type="number"
-        min="1"
-        step="1"
-        aria-label="Minutes (testing)"
-        [(ngModel)]="minutes"
-      />
-      min
-    </label>
-  }
   <button type="submit" class="btn-hot" [disabled]="busy() || !canStart()">Start game</button>
 </form>

@@ -4,13 +4,13 @@ import { TestBed } from '@angular/core/testing';
 import { HubConnection } from '@microsoft/signalr';
 import { provideRouter, Router } from '@angular/router';
 import { MockInstance, vi } from 'vitest';
-import { Timed } from './timed';
+import { MinuteRush } from './minute-rush';
 
 const running = {
   id: 7,
   playerId: 1,
   playerName: 'Bob',
-  mode: 'Timed',
+  mode: 'Minute Rush',
   minutes: 1,
   remainingMs: 59_500,
   hits: 0,
@@ -40,11 +40,11 @@ afterEach(() => vi.restoreAllMocks());
 const current = () => http.expectOne('/api/games/current');
 const lobby = () => {
   http.expectOne('/api/players').flush([{ id: 1, name: 'Ann' }]);
-  http.expectOne('/api/leaderboard/timed').flush([]);
+  http.expectOne('/api/leaderboard/minute rush').flush([]);
 };
 
 function setup(game: object | null) {
-  const fixture = TestBed.createComponent(Timed);
+  const fixture = TestBed.createComponent(MinuteRush);
   current().flush(game);
   fixture.detectChanges();
 
@@ -62,7 +62,7 @@ function setup(game: object | null) {
   return { page, lit, hit, settle };
 }
 
-describe('Timed', () => {
+describe('Minute Rush', () => {
   async function endGameWith(remainingMs: number) {
     const { page } = setup({ ...running, remainingMs, hits: 4 });
     const text = page.textContent;
@@ -82,16 +82,14 @@ describe('Timed', () => {
     expect(body).toEqual({ save: true });
   });
 
-  it('keeps the player and minutes across a game', async () => {
+  it('keeps the player across a game', async () => {
     const { page, hit, settle } = setup(null);
     lobby();
     await settle();
     page.querySelector<HTMLElement>('.mat-mdc-select-trigger')!.click();
     await settle();
     document.querySelector<HTMLElement>('mat-option')!.click();
-    const minutes = page.querySelector<HTMLInputElement>('input[name=minutes]')!;
-    minutes.value = '3';
-    minutes.dispatchEvent(new Event('input'));
+    expect(page.querySelector('input[name=minutes]')).toBeNull();
     await settle();
 
     hit(1);
@@ -106,8 +104,7 @@ describe('Timed', () => {
     page.querySelector<HTMLButtonElement>('button[type=submit]')!.click();
     expect(http.expectOne('/api/games').request.body).toEqual({
       playerId: 1,
-      mode: 'timed',
-      minutes: 3,
+      mode: 'minute rush',
     });
   });
 
@@ -125,10 +122,12 @@ describe('Timed', () => {
   });
 });
 
-describe('Timed record race', () => {
+describe('Minute Rush record race', () => {
   it('shows how many hits beat the record holder', () => {
     const { page } = setup({ ...running, hits: 4 });
-    http.expectOne('/api/leaderboard/timed').flush([{ playerId: 2, playerName: 'Bob', score: 10 }]);
+    http
+      .expectOne('/api/leaderboard/minute rush')
+      .flush([{ playerId: 2, playerName: 'Bob', score: 10 }]);
     TestBed.tick();
     const text = page.querySelector('app-record-track')!.textContent;
     expect(text).toContain('7 more');
@@ -136,7 +135,7 @@ describe('Timed record race', () => {
   });
 });
 
-describe('Timed other game', () => {
+describe('Minute Rush other game', () => {
   it('links to the running survival game instead of the form', () => {
     const { page } = setup({ ...running, mode: 'Survival', minutes: null, redCup: 3 });
     expect(page.querySelector('app-other-game')!.textContent).toContain('Survival (Bob)');
@@ -145,7 +144,7 @@ describe('Timed other game', () => {
   });
 });
 
-describe('Timed player', () => {
+describe('Minute Rush player', () => {
   async function selectedWith(url: string) {
     await TestBed.inject(Router).navigateByUrl(url);
     const { page, settle } = setup(null);
@@ -155,10 +154,10 @@ describe('Timed player', () => {
   }
 
   it('preselects the player of the ?player= link', async () => {
-    expect(await selectedWith('/play/timed?player=1')).toBe('Ann');
+    expect(await selectedWith('/play/minute%20rush?player=1')).toBe('Ann');
   });
 
-  it.each(['/play/timed', '/play/timed?player=9', '/play/timed?player=x'])(
+  it.each(['/play/minute%20rush', '/play/minute%20rush?player=9', '/play/minute%20rush?player=x'])(
     'preselects nobody for %s',
     async (url) => {
       expect(await selectedWith(url)).toBe('');
@@ -166,7 +165,7 @@ describe('Timed player', () => {
   );
 });
 
-describe('Timed cups', () => {
+describe('Minute Rush cups', () => {
   it('lights only the hit cup and restarts the glow on the next hit', () => {
     const { page, lit, hit } = setup(null);
     hit(5);

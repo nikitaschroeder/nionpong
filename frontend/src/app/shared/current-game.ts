@@ -74,8 +74,8 @@ export class CurrentGame {
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
-  start(playerId: number | null, minutes: number | null): Promise<void> {
-    return this.send('/api/games', { playerId, mode: this.mode, minutes });
+  start(playerId: number | null): Promise<void> {
+    return this.send('/api/games', { playerId, mode: this.mode });
   }
 
   end(gameId: number): Promise<void> {

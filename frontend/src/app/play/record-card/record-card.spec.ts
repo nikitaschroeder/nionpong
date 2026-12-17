@@ -3,10 +3,10 @@ import { LeaderboardEntry } from '../../shared/api';
 import { RecordCard } from './record-card';
 
 describe('RecordCard', () => {
-  async function render(entries: LeaderboardEntry[], unit?: 'hits' | 'seconds') {
+  async function render(entries: LeaderboardEntry[], unit: 'hits' | 'seconds' = 'hits') {
     const fixture = TestBed.createComponent(RecordCard);
     fixture.componentRef.setInput('entries', entries);
-    if (unit) fixture.componentRef.setInput('unit', unit);
+    fixture.componentRef.setInput('unit', unit);
     await fixture.whenStable();
     return fixture.nativeElement as HTMLElement;
   }

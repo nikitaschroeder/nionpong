@@ -32,9 +32,8 @@
           start
           [players]="lobby.players()"
           [busy]="current.busy()"
-          [withMinutes]="false"
           [(playerId)]="playerId"
-          (started)="current.start(playerId(), null)"
+          (started)="current.start(playerId())"
         />
         <app-rule-bar rules [mode]="mode" />
         <app-record-card record unit="seconds" [entries]="lobby.leaderboard()" />

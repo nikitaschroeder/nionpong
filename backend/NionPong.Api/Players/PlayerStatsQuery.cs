@@ -17,12 +17,12 @@ public static class PlayerStatsQuery
         var lastPlayed = await saved.MaxAsync(g => g.EndedAt);
         var modes = await saved.Select(g => g.Mode).Distinct().ToListAsync();
 
-        var timed = await BestAsync(TimedGameMode.ModeName, "hits", playerId, db.Games.Ranked(), g => g.HitCount!.Value);
+        var minuteRush = await BestAsync(MinuteRushGameMode.ModeName, "hits", playerId, db.Games.Ranked(), g => g.HitCount!.Value);
         var survival = await BestAsync(SurvivalGameMode.ModeName, "seconds", playerId, db.Games.RankedSurvival(),
             g => g.SurvivedSeconds!.Value);
         var lastBreath = await BestAsync(LastBreathGameMode.ModeName, "seconds", playerId, db.Games.RankedLastBreath(),
             g => g.SurvivedSeconds!.Value);
-        return new PlayerStats(games, lastPlayed, new[] { timed, survival, lastBreath }.OfType<PersonalBest>().ToList(), modes);
+        return new PlayerStats(games, lastPlayed, new[] { minuteRush, survival, lastBreath }.OfType<PersonalBest>().ToList(), modes);
     }
 
     private static async Task<PersonalBest?> BestAsync(string mode, string unit, int playerId,

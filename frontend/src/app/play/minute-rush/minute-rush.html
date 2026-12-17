@@ -20,10 +20,10 @@
           class="ring"
           [hits]="g.hits"
           [remainingMs]="current.remainingMs()"
-          [totalMs]="(g.minutes ?? 1) * 60000"
+          [totalMs]="totalMs"
           [timeUp]="current.timeUp()"
         />
-        <app-record-track class="track" [current]="g.hits" [goal]="goal()" />
+        <app-record-track class="track" unit="hits" [current]="g.hits" [goal]="goal()" />
       </div>
     } @else if (current.idle()) {
       <app-mode-lobby [mode]="mode">
@@ -32,11 +32,10 @@
           [players]="lobby.players()"
           [busy]="current.busy()"
           [(playerId)]="playerId"
-          [(minutes)]="minutes"
-          (started)="current.start(playerId(), minutes())"
+          (started)="current.start(playerId())"
         />
-        <app-rule-bar rules [mode]="mode" [minutes]="minutes()" />
-        <app-record-card record [entries]="lobby.leaderboard()" />
+        <app-rule-bar rules [mode]="mode" />
+        <app-record-card record unit="hits" [entries]="lobby.leaderboard()" />
       </app-mode-lobby>
     }
 
