@@ -25,6 +25,7 @@ export class CurrentGame {
     this.hits.connected$,
     this.hits.redCupMoved$,
     this.hits.greenCupMoved$,
+    this.hits.gameStarted$,
     this.hits.gameEnded$,
   ).pipe(
     startWith(undefined),
@@ -32,7 +33,11 @@ export class CurrentGame {
       this.http.get<GameState | null>('/api/games/current').pipe(reportError((e) => this.fail(e))),
     ),
     // performance.now() is monotonic; the server's clock is never compared with ours.
-    map((game) => ({ game, deadline: performance.now() + (game?.remainingMs ?? 0) })),
+    map((game) => ({
+      game,
+      deadline: performance.now() + (game?.remainingMs ?? 0),
+      origin: performance.now() - (game?.elapsedMs ?? 0),
+    })),
     shareReplay({ bufferSize: 1, refCount: true }),
   );
   private readonly answer = toSignal(this.answer$);
@@ -53,6 +58,14 @@ export class CurrentGame {
     source: this.answer,
     computation: (answer) => answer?.game?.remainingMs ?? 0,
   });
+  // Counts up between answers, like remainingMs counts down.
+  readonly elapsedMs = linkedSignal({
+    source: this.answer,
+    computation: (answer) => answer?.game?.elapsedMs ?? 0,
+  });
+  // Whole seconds survived, the score of survival and last breath.
+  // shortcut: client estimate, may differ by ~1 s from the saved score; upgrade if records must match exactly.
+  readonly seconds = computed(() => Math.floor(this.elapsedMs() / 1000));
   readonly timeUp = computed(() => this.remainingMs() === 0);
   readonly busy = linkedSignal({ source: this.answer, computation: () => false });
   readonly error = this.message.asReadonly();
@@ -62,8 +75,8 @@ export class CurrentGame {
     inject(DestroyRef).onDestroy(() => clearInterval(timer));
   }
 
-  start(playerId: number | null, minutes: number | null): Promise<void> {
-    return this.send('/api/games', { playerId, mode: this.mode, minutes });
+  start(playerId: number | null): Promise<void> {
+    return this.send('/api/games', { playerId, mode: this.mode });
   }
 
   end(gameId: number): Promise<void> {
@@ -94,7 +107,10 @@ export class CurrentGame {
 
   private tick(): void {
     if (this.timeUp()) return;
-    this.remainingMs.set(Math.max(0, this.answer()!.deadline - performance.now()));
+    const { deadline, origin } = this.answer()!;
+    const now = performance.now();
+    this.remainingMs.set(Math.max(0, deadline - now));
+    this.elapsedMs.set(now - origin);
     // Fetch the final count once when the countdown reaches zero.
     if (this.timeUp()) this.refresh$.next();
   }

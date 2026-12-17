@@ -1,12 +1,11 @@
 import { Component } from '@angular/core';
-import { MatButtonModule } from '@angular/material/button';
 import { RouterLink } from '@angular/router';
+import { PlayStage } from '../play-stage/play-stage';
 
 @Component({
   selector: 'app-no-game',
-  imports: [MatButtonModule, RouterLink],
+  imports: [PlayStage, RouterLink],
   templateUrl: './no-game.html',
   styleUrl: './no-game.css',
-  host: { class: 'page-container' },
 })
 export class NoGame {}

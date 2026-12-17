@@ -16,16 +16,16 @@ describe('Home', () => {
       page: fixture.nativeElement as HTMLElement,
       modes: http.expectOne('/api/game-modes'),
       current: http.expectOne('/api/games/current'),
-      leaderboard: http.expectOne('/api/leaderboard/timed'),
+      leaderboard: http.expectOne('/api/leaderboard/minute%20rush'),
       settle: () => fixture.whenStable(),
     };
   }
 
-  const timed = { name: 'Timed', description: 'Quick', image: 'timed.svg' };
+  const rush = { name: 'Minute Rush', description: 'Quick', image: 'minute-rush.svg' };
 
   it('asks "How many can you hit?" and shows modes and results', async () => {
     const { page, modes, current, leaderboard, settle } = await setup();
-    modes.flush([timed, { ...timed, name: 'Dummy-A' }]);
+    modes.flush([rush, { ...rush, name: 'Dummy-A' }]);
     current.flush(null, { status: 204, statusText: 'No Content' });
     leaderboard.flush([{ playerId: 1, playerName: 'Alex', score: 14 }]);
     await settle();
@@ -33,8 +33,8 @@ describe('Home', () => {
     expect(page.querySelector('h1')!.textContent).toContain('How many');
     expect(page.querySelector('h1')!.textContent).toContain('can you hit?');
     const play = page.querySelector('a.hot')!;
-    expect(play.textContent!.trim()).toBe('Play timed game');
-    expect(play.getAttribute('href')).toBe('/play/timed');
+    expect(play.textContent!.trim()).toBe('Play Minute Rush');
+    expect(play.getAttribute('href')).toBe('/play/minute%20rush');
     expect(page.querySelectorAll('app-game-picker a').length).toBe(2);
     expect(page.querySelector('.podium .who')!.textContent).toBe('Alex');
     expect(page.querySelector('.error')).toBeNull();
@@ -42,7 +42,7 @@ describe('Home', () => {
 
   it('leads back to the game while one is running', async () => {
     const { page, modes, current, leaderboard, settle } = await setup();
-    modes.flush([timed]);
+    modes.flush([rush]);
     current.flush({ id: 7 });
     leaderboard.flush([]);
     await settle();
@@ -60,6 +60,6 @@ describe('Home', () => {
 
     const errors = [...page.querySelectorAll('.error')].map((e) => e.textContent);
     expect(errors).toEqual(['Could not load the game modes.', 'Could not load the leaderboard.']);
-    expect(page.querySelector('a.hot')!.textContent!.trim()).toBe('Play timed game');
+    expect(page.querySelector('a.hot')!.textContent!.trim()).toBe('Play Minute Rush');
   });
 });

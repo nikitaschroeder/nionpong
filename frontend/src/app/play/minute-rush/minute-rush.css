@@ -1,0 +1,79 @@
+:host {
+  display: contents;
+}
+
+.error {
+  color: var(--coral);
+}
+
+/* The score is the hero; the record race and the small cups sit beside it. */
+.stage-grid {
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto 1fr 1fr;
+  grid-template-areas:
+    'bar bar'
+    'ring track'
+    'ring cups';
+  column-gap: 72px;
+  row-gap: 44px;
+}
+
+.stage-grid.idle {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  grid-template-areas: 'lobby';
+}
+
+app-mode-lobby {
+  grid-area: lobby;
+}
+
+.bar {
+  grid-area: bar;
+}
+
+.ring {
+  --ring-size: clamp(300px, 42cqw, 560px);
+  grid-area: ring;
+}
+
+.track {
+  grid-area: track;
+  align-self: end;
+  max-width: 520px;
+}
+
+.cups-area {
+  --cup: 66px;
+  align-self: start;
+  align-items: flex-start;
+  max-width: 520px;
+}
+
+.cups-area .caption {
+  color: var(--muted-on-ink);
+  font-size: 15px;
+}
+
+@container (max-width: 900px) {
+  .stage-grid {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'bar'
+      'ring'
+      'track';
+    justify-items: center;
+    row-gap: 26px;
+  }
+
+  .track {
+    align-self: auto;
+    width: 100%;
+  }
+
+  /* The small cups are for a big screen. */
+  .cups-area {
+    display: none;
+  }
+}

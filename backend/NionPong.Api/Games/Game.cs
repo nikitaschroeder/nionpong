@@ -7,8 +7,8 @@ public class Game
     public int Id { get; set; }
     public int PlayerId { get; set; }
     public Player Player { get; set; } = null!;
-    public string Mode { get; set; } = TimedGameMode.ModeName;
-    // Timed only.
+    public string Mode { get; set; } = MinuteRushGameMode.ModeName;
+    // Minute rush only.
     public int? Minutes { get; set; }
     public DateTime StartedAt { get; set; }
     // Survival and last breath only: moves with every hit.
@@ -20,6 +20,6 @@ public class Game
     // True while running, null once saved.
     public bool? Open { get; set; }
 
-    // Timed only.
+    // Minute rush only.
     public DateTime Deadline => StartedAt.AddMinutes(Minutes!.Value);
 }

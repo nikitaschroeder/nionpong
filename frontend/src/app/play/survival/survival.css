@@ -1,29 +1,92 @@
-/* Fills the page, so the pyramid reaches the bottom: the negative margin takes back main's padding. */
 :host {
-  flex: 1 0 auto;
-  margin-bottom: calc(var(--app-space) * -10);
+  display: contents;
 }
 
-app-cup-pyramid {
-  margin-top: auto;
+.error {
+  color: var(--coral);
 }
 
-.layout,
-.column {
-  display: flex;
-  flex-direction: column;
-  gap: calc(var(--app-space) * 10);
-  min-width: 0;
+/* Time left is life; the red cup is the danger; the score runs along the bottom. */
+.stage-grid {
+  grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+  grid-template-rows: auto 1fr auto;
+  grid-template-areas:
+    'bar bar'
+    'clock cups'
+    'track track';
 }
 
-.layout.idle {
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  align-items: start;
+.stage-grid.idle {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr;
+  grid-template-areas: 'lobby';
 }
 
-@media (max-width: 1100px) {
-  .layout.idle {
+app-mode-lobby {
+  grid-area: lobby;
+}
+
+.bar {
+  grid-area: bar;
+}
+
+.clock {
+  grid-area: clock;
+}
+
+.track {
+  --track-text-size: 26px;
+  grid-area: track;
+  padding: 22px 28px;
+  border: 1px solid #ffffff17;
+  border-radius: 28px;
+  background: #ffffff08;
+  backdrop-filter: blur(10px);
+}
+
+.cups-area {
+  --cup: 116px;
+}
+
+.cups-area .caption:not(:empty) {
+  padding: 12px 22px;
+  border: 1px solid #ff6b4a66;
+  border-radius: 99px;
+  background: #ff6b4a1f;
+}
+
+@container (max-width: 900px) {
+  .stage-grid {
     grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: auto;
+    grid-template-areas:
+      'bar'
+      'clock'
+      'cups'
+      'track';
+    justify-items: center;
+    text-align: center;
+    row-gap: 18px;
+  }
+
+  .track {
+    width: 100%;
+    padding: 14px 18px;
+    border-radius: 22px;
+    text-align: start;
+  }
+}
+
+@container (max-width: 600px) {
+  .cups-area {
+    --cup: 82px;
+  }
+
+  .cups-area .caption {
+    font-size: 14px;
+  }
+
+  .track {
+    --track-text-size: 18px;
   }
 }

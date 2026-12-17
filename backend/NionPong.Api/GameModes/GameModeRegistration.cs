@@ -8,7 +8,7 @@ public static class GameModeRegistration
     // The registration order is the order on the home page.
     public static void AddGameModes(this IServiceCollection services, IHostEnvironment environment)
     {
-        services.AddSingleton<IGameMode, TimedGameMode>();
+        services.AddSingleton<IGameMode, MinuteRushGameMode>();
         services.AddSingleton<IGameMode, SurvivalGameMode>();
         services.AddSingleton<IGameMode, LastBreathGameMode>();
         if (!environment.IsDevelopment()) return;

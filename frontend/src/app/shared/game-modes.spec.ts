@@ -17,7 +17,7 @@ describe('GameModes', () => {
 
   it('lists the modes of the server', async () => {
     const { gameModes, request, settle } = setup();
-    const modes = [{ name: 'Timed', description: 'Quick', image: 'timed.svg' }];
+    const modes = [{ name: 'Minute Rush', description: 'Quick', image: 'minute-rush.svg' }];
     expect(gameModes.modes()).toEqual([]);
 
     request.flush(modes);

@@ -87,7 +87,7 @@ public class PlayerStatsTests : IDisposable
         var stats = (await Stats(bob))!;
         Assert.Equal(2, stats.Games);
         Assert.NotNull(stats.LastPlayed);
-        Assert.Equal(new PersonalBest("Timed", 9, "hits", 1, 1), Assert.Single(stats.Bests));
+        Assert.Equal(new PersonalBest("Minute Rush", 9, "hits", 1, 1), Assert.Single(stats.Bests));
     }
 
     [Fact]
@@ -167,7 +167,7 @@ public class PlayerStatsTests : IDisposable
         Assert.Equal(["Survival"], stats.PlayedModes);
 
         await AddGame(bob, 3);
-        Assert.Equal(["Timed", "Survival"], (await Stats(bob))!.PlayedModes.Order(StringComparer.Ordinal).Reverse());
+        Assert.Equal(["Minute Rush", "Survival"], (await Stats(bob))!.PlayedModes.Order(StringComparer.Ordinal));
     }
 
     [Fact]

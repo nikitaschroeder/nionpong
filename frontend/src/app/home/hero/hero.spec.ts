@@ -14,8 +14,8 @@ describe('Hero', () => {
   it('invites to play when no game is running', async () => {
     const page = await render(false);
     const play = page.querySelector('a.hot')!;
-    expect(play.textContent!.trim()).toBe('Play timed game');
-    expect(play.getAttribute('href')).toBe('/play/timed');
+    expect(play.textContent!.trim()).toBe('Play Minute Rush');
+    expect(play.getAttribute('href')).toBe('/play/minute%20rush');
     expect(page.querySelector('h1')!.textContent).toContain('How many');
   });
 
@@ -23,7 +23,7 @@ describe('Hero', () => {
     const page = await render(true);
     const play = page.querySelector('a.hot')!;
     expect(play.textContent!.trim()).toBe('Go to the game');
-    expect(play.getAttribute('href')).toBe('/play/timed');
+    expect(play.getAttribute('href')).toBe('/play/minute%20rush');
   });
 
   it('links to the leaderboard section', async () => {

@@ -1,48 +1,97 @@
-/* Three rows and two gaps: 50vh tall, unless the screen is too narrow for that. */
+/* The cups seen from above. The parent sets --cup; the rest scales with it. */
 :host {
-  --cup: min(16vh, 29vw);
-  --gap: min(1vh, 2vw);
+  --size: var(--cup, 120px);
+  --gap: calc(var(--size) * 0.1);
   display: flex;
   flex-direction: column;
+  align-items: center;
   gap: var(--gap);
 }
+
 .cup-row {
   display: flex;
-  justify-content: center;
   gap: var(--gap);
 }
+
 .cup {
+  --rim: #fff4e4b0;
+  position: relative;
   display: grid;
-  flex-shrink: 0;
+  flex: none;
   place-items: center;
-  width: var(--cup);
-  height: var(--cup);
-  border: calc(var(--cup) * 0.047) solid var(--mat-sys-outline-variant);
+  width: var(--size);
+  height: var(--size);
+  border: calc(var(--size) * 0.06) solid var(--rim);
   border-radius: 50%;
-  color: var(--mat-sys-on-surface-variant);
-  font-size: calc(var(--cup) * 0.375);
+  background: radial-gradient(circle at 40% 32%, #2a3794, #141c5c 62%, #070a28);
+  box-shadow:
+    inset 0 calc(var(--size) * 0.05) calc(var(--size) * 0.1) #000a,
+    0 calc(var(--size) * 0.08) calc(var(--size) * 0.14) #0009;
+  color: var(--cream);
+  font-size: calc(var(--size) * 0.34);
+  font-weight: 600;
 }
+
+:host(.dim) .cup {
+  opacity: 0.55;
+}
+
 .cup.red {
-  border-color: var(--mat-sys-error);
-  background: color-mix(in srgb, var(--mat-sys-error) 25%, transparent);
-  color: var(--mat-sys-error);
+  --rim: var(--coral);
+  background:
+    radial-gradient(circle, #ff6b4a66, transparent 70%),
+    radial-gradient(circle at 40% 32%, #4a2a6e, #2a1240 62%, #12061c);
+  box-shadow: 0 0 calc(var(--size) * 0.45) #ff6b4aaa;
+  color: #ffd0c4;
 }
+
 .cup.green {
-  --green: #22c55e;
-  border-color: var(--green);
-  background: color-mix(in srgb, var(--green) 25%, transparent);
-  color: var(--green);
+  --rim: var(--mint);
+  background: radial-gradient(circle at 40% 32%, #d9ffef, var(--mint) 60%, #0e9f6e);
+  box-shadow:
+    0 0 calc(var(--size) * 0.3) var(--mint),
+    0 0 calc(var(--size) * 0.8) #34d39988;
+  color: #062b1d;
 }
+
+/* A hit flares up and fades back (a colour fade, so also with reduced motion).
+   .hit stays on a cup once hit, so it must never style the cup on its own. */
 .cup.hit {
-  animation: glow 1.5s ease-out;
+  animation: flare 1.5s ease-out;
 }
-@keyframes glow {
+
+/* The ring spreading from the rim is movement: only when motion is welcome. */
+@media (prefers-reduced-motion: no-preference) {
+  .cup.hit::after {
+    content: '';
+    position: absolute;
+    inset: calc(var(--size) * -0.06);
+    border: calc(var(--size) * 0.04) solid var(--amber);
+    border-radius: 50%;
+    opacity: 0;
+    animation: ring 1.5s ease-out;
+  }
+}
+
+@keyframes flare {
   from {
-    background: var(--mat-sys-tertiary);
-    border-color: var(--mat-sys-tertiary);
-    color: var(--mat-sys-on-tertiary);
+    border-color: var(--amber);
+    background: radial-gradient(circle at 40% 32%, #fff1c2, var(--amber) 55%, var(--coral));
     box-shadow:
-      0 0 calc(var(--cup) * 0.125) var(--mat-sys-tertiary),
-      0 0 calc(var(--cup) * 0.5) var(--mat-sys-tertiary);
+      0 0 calc(var(--size) * 0.25) var(--amber),
+      0 0 calc(var(--size) * 0.6) #ff7a3a;
+    color: #2b0800;
+    opacity: 1;
+  }
+}
+
+@keyframes ring {
+  from {
+    opacity: 0.9;
+    transform: scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: scale(1.5);
   }
 }

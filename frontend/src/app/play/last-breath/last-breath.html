@@ -1,38 +1,49 @@
-@if (current.error()) {
-  <p class="error" role="alert">{{ current.error() }}</p>
-}
+<app-play-stage [mode]="mode">
+  @if (current.error()) {
+    <p class="error" role="alert">{{ current.error() }}</p>
+  }
 
-<div class="layout" [class.idle]="current.idle()">
-  <div class="column">
+  <div class="stage-grid" [class.idle]="current.idle()">
     @if (current.other(); as other) {
       <app-other-game [running]="other" />
     } @else if (current.game(); as g) {
-      <app-game-card
-        [game]="g"
-        [remainingMs]="current.remainingMs()"
-        [timeUp]="current.timeUp()"
-        [busy]="current.busy()"
-        [totalMs]="null"
-        [discardOnly]="true"
-        (ended)="current.end(g.id)"
-      >
-        <app-time-flash [latest]="flash()" />
-      </app-game-card>
+      <div class="game">
+        <app-game-topbar
+          class="bar"
+          [playerName]="g.playerName"
+          [modeLabel]="title"
+          [timeUp]="current.timeUp()"
+          [busy]="current.busy()"
+          [discardOnly]="true"
+          (ended)="current.end(g.id)"
+        />
+        <div class="time-col">
+          <app-life-clock [remainingMs]="current.remainingMs()" [flash]="flash()" />
+          <app-score-stat label="Any cup" [value]="anyCup" [small]="true" />
+        </div>
+        <div class="score-col">
+          <app-score-stat label="Survived" [value]="survived()" />
+          <app-score-stat [label]="recordLabel()" [value]="recordValue()" [small]="true" />
+        </div>
+      </div>
     } @else if (current.idle()) {
-      <app-new-game-form
-        [players]="lobby.players()"
-        [busy]="current.busy()"
-        [withMinutes]="false"
-        [(playerId)]="playerId"
-        (started)="current.start(playerId(), null)"
-      />
+      <app-mode-lobby [mode]="mode">
+        <app-new-game-form
+          start
+          [players]="lobby.players()"
+          [busy]="current.busy()"
+          [(playerId)]="playerId"
+          (started)="current.start(playerId())"
+        />
+        <app-rule-bar rules [mode]="mode" />
+        <app-record-card record unit="seconds" [entries]="lobby.leaderboard()" />
+      </app-mode-lobby>
     }
+
+    <!-- Outside every @if, so a game starting does not replay the glow. -->
+    <div class="cups-area">
+      <app-cup-pyramid [cupHits]="cupHits()" [greenCup]="current.game()?.greenCup ?? null" />
+      <p class="caption">{{ caption() }}</p>
+    </div>
   </div>
-
-  @if (current.idle()) {
-    <app-leaderboard [entries]="lobby.leaderboard()" unit="seconds" />
-  }
-</div>
-
-<!-- Outside every @if, so a game starting does not replay the glow. -->
-<app-cup-pyramid [cupHits]="cupHits()" [greenCup]="current.game()?.greenCup ?? null" />
+</app-play-stage>

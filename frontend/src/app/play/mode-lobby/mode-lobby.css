@@ -1,0 +1,40 @@
+:host {
+  display: grid;
+  grid-template-columns: 1.25fr 1fr;
+  align-items: center;
+  gap: 48px;
+  padding-bottom: 60px;
+  min-width: 0;
+}
+
+h1 {
+  padding-bottom: 0.06em;
+  font-size: clamp(64px, 9vw, 132px);
+  letter-spacing: -0.05em;
+  line-height: 0.9;
+}
+
+.lead {
+  max-width: 34ch;
+  margin-top: 12px;
+  color: var(--muted-on-ink);
+  font-size: 18px;
+  line-height: 1.5;
+}
+
+@container (max-width: 900px) {
+  :host {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+}
+
+@container (max-width: 600px) {
+  h1 {
+    font-size: 64px;
+  }
+
+  .lead {
+    font-size: 15px;
+  }
+}

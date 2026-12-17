@@ -8,6 +8,7 @@ import { LastBreath } from './last-breath';
 
 const running = {
   id: 7,
+  playerId: 1,
   playerName: 'Bob',
   mode: 'Last Breath',
   minutes: null,
@@ -15,6 +16,7 @@ const running = {
   hits: 0,
   redCup: null,
   greenCup: 3,
+  elapsedMs: 75_000,
 };
 
 let http: HttpTestingController;
@@ -44,21 +46,23 @@ function setup(game: object | null) {
 }
 
 describe('LastBreath', () => {
-  it('shows the idle form without minutes and the last breath leaderboard', () => {
+  it('shows the idle form without a length and the record card', () => {
     const { page } = setup(null);
     http.expectOne('/api/players').flush([{ id: 1, name: 'Ann' }]);
     http.expectOne('/api/leaderboard/last breath').flush([]);
 
     expect(page.querySelector('app-new-game-form')).not.toBeNull();
     expect(page.querySelector('input[name=minutes]')).toBeNull();
-    expect(page.querySelector('app-leaderboard')).not.toBeNull();
+    expect(page.querySelector('app-record-card')).not.toBeNull();
+    expect(page.querySelector('app-rule-bar')!.textContent).toContain('60 s');
   });
 
-  it('shows the clock without a progress bar, the green cup and the time flash', () => {
+  it('shows the clock, the survived time, the green cup with its caption and the time flash', () => {
     const { page, emit } = setup(running);
-    expect(page.querySelector('.clock')!.textContent).toBe('0:45');
-    expect(page.querySelector('.progress')).toBeNull();
+    expect(page.querySelector('app-life-clock .clock')!.textContent).toContain('0:45');
+    expect(page.querySelector('.score-col')!.textContent).toContain('1:15');
     expect(page.querySelector('.cup.green')!.textContent).toBe('3');
+    expect(page.querySelector('.caption')!.textContent).toBe('Hit cup 3 for +5 s.');
     expect(page.querySelector('.cup.red')).toBeNull();
 
     emit('TimeChanged', { deltaSeconds: 5 });
@@ -66,15 +70,23 @@ describe('LastBreath', () => {
     http.match('/api/games/current');
   });
 
+  it('shows no record yet on an empty leaderboard', () => {
+    const { page } = setup(running);
+    http.expectOne('/api/leaderboard/last breath').flush([]);
+    expect(page.querySelector('.score-col')!.textContent).toContain('None yet');
+  });
+
   it('only discards when ended', () => {
     const { page } = setup(running);
-    page.querySelector('button')!.click();
+    page.querySelector<HTMLButtonElement>('app-game-topbar button')!.click();
     expect(http.expectOne('/api/games/7/end').request.body).toEqual({ save: false });
   });
 
-  it('links to the running timed game instead of the form', () => {
-    const { page } = setup({ ...running, mode: 'Timed', minutes: 1, greenCup: null });
-    expect(page.querySelector('app-other-game a')!.getAttribute('href')).toBe('/play/timed');
+  it('links to the running Minute Rush game instead of the form', () => {
+    const { page } = setup({ ...running, mode: 'Minute Rush', minutes: 1, greenCup: null });
+    expect(page.querySelector('app-other-game a')!.getAttribute('href')).toBe(
+      '/play/minute%20rush',
+    );
     expect(page.querySelector('app-new-game-form')).toBeNull();
   });
 });

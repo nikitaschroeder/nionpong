@@ -31,7 +31,7 @@ export class PlayerSpotlight {
     return summaryLabel(stats.games, stats.bests.length, this.modes().length, last);
   });
 
-  // Played, but nothing that counts for a best (Timed: only 1-minute games count).
+  // Played, but nothing that counts for a best (Minute Rush: only 1-minute games count).
   protected hasUnrankedGames(mode: GameMode) {
     return this.stats()?.playedModes.includes(mode.name) ?? false;
   }

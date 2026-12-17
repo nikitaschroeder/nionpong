@@ -28,7 +28,7 @@ public class FrontendHostingTests : IDisposable
     [Theory]
     [InlineData("/")]
     [InlineData("/index.html")]
-    [InlineData("/play/timed")]
+    [InlineData("/play/minute rush")]
     public async Task Serves_index_html_uncached(string path)
     {
         var res = await _factory.CreateClient().GetAsync(path);

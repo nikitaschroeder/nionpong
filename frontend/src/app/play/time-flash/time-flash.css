@@ -4,14 +4,19 @@
 
 .flash {
   display: block;
-  color: var(--mat-sys-tertiary);
+  background: linear-gradient(180deg, #e6fff4, var(--mint));
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 0 24px #34d39999);
   font-size: 2.5rem;
   font-weight: 700;
   animation: flash 1.2s ease-out forwards;
 }
 
 .flash.loss {
-  color: var(--mat-sys-error);
+  background: linear-gradient(180deg, #ffe3dc, var(--coral));
+  background-clip: text;
+  filter: drop-shadow(0 0 24px #ff6b4a99);
 }
 
 @keyframes flash {

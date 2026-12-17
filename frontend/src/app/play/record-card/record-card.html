@@ -1,0 +1,24 @@
+<p class="k">Record to beat</p>
+@if (holder(); as h) {
+  <div class="holder">
+    <app-player-avatar [name]="h.playerName" />
+    <div>
+      <p class="v hot-text">{{ format(h) }}</p>
+      <p class="who">{{ h.playerName }}</p>
+    </div>
+  </div>
+  @if (others().length) {
+    <ol>
+      @for (entry of others(); track entry.playerId; let i = $index) {
+        <li>
+          <em>{{ i + 2 }}</em>
+          <app-player-avatar size="xs" [name]="entry.playerName" />
+          {{ entry.playerName }}
+          <b>{{ format(entry) }}</b>
+        </li>
+      }
+    </ol>
+  }
+} @else {
+  <p class="empty">No results yet. The first game sets the record.</p>
+}

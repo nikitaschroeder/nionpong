@@ -1,0 +1,66 @@
+:host {
+  display: block;
+}
+
+.label {
+  color: var(--muted-on-ink);
+  font-size: 20px;
+}
+
+.clock {
+  position: relative;
+  display: inline-block;
+  padding: 0 0.04em 0.06em;
+  font-size: var(--clock-size, clamp(120px, 18vw, 260px));
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.06em;
+  line-height: 0.86;
+}
+
+app-time-flash {
+  position: absolute;
+  top: -4px;
+  right: -0.5em;
+  font-size: 0.25em;
+  letter-spacing: -0.04em;
+  pointer-events: none;
+}
+
+.rules {
+  display: flex;
+  gap: 28px;
+  margin-top: 18px;
+  color: var(--muted-on-ink);
+  font-size: 16px;
+}
+
+.rules b {
+  color: var(--cream);
+}
+
+.rules .bad b {
+  color: var(--coral);
+}
+
+@container (max-width: 600px) {
+  .label {
+    font-size: 15px;
+  }
+
+  .clock {
+    font-size: var(--clock-size-phone, 128px);
+  }
+
+  app-time-flash {
+    top: -40px;
+    right: 0;
+  }
+
+  .rules {
+    justify-content: center;
+    gap: 16px;
+    margin-top: 8px;
+    font-size: 13px;
+  }
+}

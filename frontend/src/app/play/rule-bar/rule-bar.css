@@ -1,0 +1,42 @@
+:host {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  margin-top: 46px;
+  border-top: 1px solid #ffffff1f;
+}
+
+div {
+  padding: 18px 18px 0 0;
+}
+
+b {
+  display: block;
+  font-size: 34px;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+}
+
+b.bad {
+  color: var(--coral);
+}
+
+span {
+  color: var(--muted-on-ink);
+  font-size: 14px;
+}
+
+@container (max-width: 600px) {
+  :host {
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 24px;
+    row-gap: 10px;
+  }
+
+  b {
+    font-size: 26px;
+  }
+
+  span {
+    font-size: 12px;
+  }
+}

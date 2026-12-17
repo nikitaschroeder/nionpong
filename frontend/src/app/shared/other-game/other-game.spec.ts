@@ -8,12 +8,15 @@ describe('OtherGame', () => {
     const fixture = TestBed.createComponent(OtherGame);
     fixture.componentRef.setInput('running', {
       id: 7,
+      playerId: 1,
       playerName: 'Bob',
       mode: 'Survival',
       minutes: null,
       remainingMs: 5000,
       hits: 0,
       redCup: 2,
+      greenCup: null,
+      elapsedMs: 0,
     });
     await fixture.whenStable();
 

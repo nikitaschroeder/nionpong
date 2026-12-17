@@ -1,0 +1,14 @@
+<p class="label">Time left</p>
+<p class="clock" role="timer">
+  <span class="hot-text">{{ clock() }}</span>
+  <app-time-flash [latest]="flash()" />
+</p>
+@if (rules().length) {
+  <p class="rules">
+    @for (rule of rules(); track rule.label) {
+      <span [class.bad]="rule.bad"
+        ><b>{{ rule.value }}</b> {{ rule.label }}</span
+      >
+    }
+  </p>
+}

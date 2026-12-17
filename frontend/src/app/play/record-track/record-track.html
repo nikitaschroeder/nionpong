@@ -1,0 +1,28 @@
+@let g = goal();
+<p class="big">
+  @if (g.kind === 'chase') {
+    <em>{{ more(g.toBeat) }}</em> to beat {{ g.holder }}'s record of {{ format(g.record) }}
+  } @else if (g.kind === 'own') {
+    Beat your own record
+  } @else if (g.kind === 'beaten') {
+    <em>New record!</em>
+  } @else {
+    First game sets the record
+  }
+</p>
+<div class="track" aria-hidden="true">
+  <i [style.width.%]="progress()"></i>
+  @if (record() !== null) {
+    <span class="flag"></span>
+  }
+</div>
+<p class="ends">
+  <span
+    ><b>{{ format(current()) }}</b> now</span
+  >
+  @if (record() !== null) {
+    <span
+      >record <b>{{ format(record()!) }}</b></span
+    >
+  }
+</p>

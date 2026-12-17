@@ -26,6 +26,7 @@ export interface PlayerStats {
 
 export interface GameState {
   id: number;
+  playerId: number;
   playerName: string;
   mode: string;
   // Null for survival and last breath.
@@ -36,12 +37,14 @@ export interface GameState {
   redCup: number | null;
   // The green cup of a last breath game.
   greenCup: number | null;
+  // Time since the game started, for the survived time of survival and last breath.
+  elapsedMs: number;
 }
 
 export interface LeaderboardEntry {
   playerId: number;
   playerName: string;
-  // Hits for timed, seconds for survival and last breath.
+  // Hits for minute rush, seconds for survival and last breath.
   score: number;
 }
 

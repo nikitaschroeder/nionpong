@@ -3,7 +3,7 @@ import { provideRouter } from '@angular/router';
 import { PlayerStats } from '../../shared/api';
 import { PlayerSpotlight } from './player-spotlight';
 
-const modes = [{ name: 'Timed', description: '', image: 'timed.svg' }];
+const modes = [{ name: 'Minute Rush', description: '', image: 'minute-rush.svg' }];
 
 describe('PlayerSpotlight', () => {
   async function render(stats: PlayerStats | null, failed = false) {
@@ -21,8 +21,8 @@ describe('PlayerSpotlight', () => {
     const page = await render({
       games: 2,
       lastPlayed: new Date().toISOString(),
-      bests: [{ mode: 'Timed', best: 9, unit: 'hits', rank: 2, rankedPlayers: 5 }],
-      playedModes: ['Timed'],
+      bests: [{ mode: 'Minute Rush', best: 9, unit: 'hits', rank: 2, rankedPlayers: 5 }],
+      playedModes: ['Minute Rush'],
     });
     expect(page.querySelector('.sum')!.textContent).toBe(
       '2 games in 1 of 1 mode, last played today.',
@@ -30,7 +30,7 @@ describe('PlayerSpotlight', () => {
     expect(page.querySelector('li')!.textContent).toContain('9 hits');
     const play = page.querySelector('a.play')!;
     expect(play.textContent).toBe('Play as Alex');
-    expect(play.getAttribute('href')).toBe('/play/timed?player=4');
+    expect(play.getAttribute('href')).toBe('/play/minute%20rush?player=4');
   });
 
   it('does not call a player with only longer games unplayed', async () => {
@@ -38,7 +38,7 @@ describe('PlayerSpotlight', () => {
       games: 1,
       lastPlayed: new Date().toISOString(),
       bests: [],
-      playedModes: ['Timed'],
+      playedModes: ['Minute Rush'],
     });
     expect(page.querySelector('li')!.textContent).toContain('No 1-minute game yet');
   });

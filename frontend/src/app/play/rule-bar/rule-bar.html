@@ -1,0 +1,6 @@
+@for (rule of rules(); track rule.label) {
+  <div>
+    <b [class.bad]="rule.bad">{{ rule.value }}</b>
+    <span>{{ rule.label }}</span>
+  </div>
+}

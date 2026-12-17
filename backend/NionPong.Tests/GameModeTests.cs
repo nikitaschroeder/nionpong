@@ -24,11 +24,11 @@ public class GameModeTests : IDisposable
     }
 
     [Fact]
-    public async Task Production_offers_the_timed_survival_and_last_breath_modes()
+    public async Task Production_offers_the_minute_rush_survival_and_last_breath_modes()
     {
         var modes = await Modes("Production");
-        Assert.Equal(["Timed", "Survival", "Last Breath"], modes.Select(m => m.Name));
-        Assert.Equal(new("Timed", "Hit as many cups as you can in the time.", "timed.svg"), modes[0]);
+        Assert.Equal(["Minute Rush", "Survival", "Last Breath"], modes.Select(m => m.Name));
+        Assert.Equal(new("Minute Rush", "Hit as many cups as you can in one minute.", "minute-rush.svg"), modes[0]);
         Assert.Equal("survival.svg", modes[1].Image);
         Assert.Equal("lastbreath.svg", modes[2].Image);
     }
@@ -38,7 +38,7 @@ public class GameModeTests : IDisposable
     {
         var names = (await Modes("Development")).Select(m => m.Name).ToList();
 
-        Assert.Equal(["Timed", "Survival", "Last Breath", "Dummy-A", "Dummy-B", "Dummy-C"], names);
+        Assert.Equal(["Minute Rush", "Survival", "Last Breath", "Dummy-A", "Dummy-B", "Dummy-C"], names);
         Assert.Equal(names.Count, names.Distinct(StringComparer.OrdinalIgnoreCase).Count());
         // A name is part of the URL.
         Assert.All(names, n => Assert.Matches("^[A-Za-z0-9 -]+$", n));

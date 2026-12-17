@@ -2,11 +2,64 @@
   display: block;
 }
 
-.card {
-  padding: calc(var(--app-space) * 10);
-  text-align: center;
+form {
+  display: flex;
+  flex-wrap: nowrap;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 12px;
+  width: fit-content;
+  max-width: 100%;
+  margin: 34px 0 0;
+  padding: 10px;
+  border: 1px solid #ffffff1f;
+  border-radius: 99px;
+  background: #ffffff0d;
 }
 
-h2 {
-  margin-bottom: calc(var(--app-space) * 6);
+.picker {
+  --mat-select-enabled-trigger-text-color: var(--cream);
+  --mat-select-enabled-arrow-color: var(--muted-on-ink);
+  --mat-select-placeholder-text-color: var(--muted-on-ink);
+  --mat-select-trigger-text-size: 18px;
+  --mat-select-trigger-text-weight: 600;
+  min-width: 11rem;
+  padding: 4px 8px 4px 4px;
+}
+
+.picker:focus-within {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+.chosen {
+  display: inline-flex;
+  align-items: center;
+  gap: 12px;
+  --player-avatar-size: 46px;
+  --player-avatar-font: 700 16px/1 'Poppins', sans-serif;
+}
+
+button {
+  padding: 15px 26px;
+  font:
+    600 16px/1 'Poppins',
+    sans-serif;
+  white-space: nowrap;
+}
+
+@container (max-width: 600px) {
+  form {
+    flex-direction: column;
+    align-items: stretch;
+    width: 100%;
+    margin-top: 20px;
+    border-radius: 26px;
+    gap: 8px;
+  }
+
+  .chosen {
+    --player-avatar-size: 38px;
+    font-size: 16px;
+  }
 }

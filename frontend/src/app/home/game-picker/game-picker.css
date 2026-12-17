@@ -30,7 +30,7 @@ a:focus-visible {
   outline-offset: 3px;
 }
 
-.timed {
+.rush {
   grid-row: span 3;
   position: relative;
   overflow: hidden;
@@ -55,13 +55,13 @@ a:focus-visible {
   opacity: 0.95;
 }
 
-.timed h3 {
+.rush h3 {
   font-size: 56px;
   letter-spacing: -0.04em;
   line-height: 1;
 }
 
-.timed p {
+.rush p {
   margin: 12px 0 26px;
   max-width: 28ch;
   font-size: 18px;
@@ -178,7 +178,7 @@ img.mini {
     grid-template-columns: 1fr;
   }
 
-  .timed {
+  .rush {
     min-height: 380px;
     padding: 28px;
   }

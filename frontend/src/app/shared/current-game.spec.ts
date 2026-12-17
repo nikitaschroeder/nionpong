@@ -10,13 +10,15 @@ import { CurrentGame } from './current-game';
 describe('CurrentGame', () => {
   const running = {
     id: 7,
+    playerId: 1,
     playerName: 'Bob',
-    mode: 'Timed',
+    mode: 'Minute Rush',
     minutes: 1,
     remainingMs: 500,
     hits: 0,
     redCup: null,
     greenCup: null,
+    elapsedMs: 59_500,
   };
   const url = '/api/games/current';
 
@@ -27,7 +29,7 @@ describe('CurrentGame', () => {
     vi.restoreAllMocks();
   });
 
-  function setup(mode = 'timed') {
+  function setup(mode = 'minute rush') {
     const on = vi.spyOn(HubConnection.prototype, 'on');
     vi.spyOn(HubConnection.prototype, 'start').mockReturnValue(new Promise<void>(() => {}));
     TestBed.configureTestingModule({
@@ -55,6 +57,14 @@ describe('CurrentGame', () => {
     http.expectOne(url);
   });
 
+  it('shows a game that was started elsewhere', () => {
+    const { current, http, handler } = setup();
+    http.expectOne(url).flush(null);
+    handler('GameStarted')({ gameId: 7 });
+    http.expectOne(url).flush(running);
+    expect(current.game()).toEqual(running);
+  });
+
   it('fetches once when the countdown reaches zero', () => {
     const { current, http } = setup();
     http.expectOne(url).flush(running);
@@ -63,6 +73,23 @@ describe('CurrentGame', () => {
     http.expectOne(url).flush({ ...running, remainingMs: 0 });
     vi.advanceTimersByTime(2000);
     http.expectNone(url);
+  });
+
+  it('counts the elapsed time up between answers and freezes it at time up', () => {
+    const { current, http } = setup();
+    http.expectOne(url).flush({ ...running, elapsedMs: 59_500 });
+    expect(current.seconds()).toBe(59);
+
+    vi.advanceTimersByTime(400);
+    expect(current.seconds()).toBe(59);
+    vi.advanceTimersByTime(200);
+    expect(current.seconds()).toBe(60);
+
+    vi.advanceTimersByTime(1000);
+    expect(current.timeUp()).toBe(true);
+    const frozen = current.elapsedMs();
+    vi.advanceTimersByTime(2000);
+    expect(current.elapsedMs()).toBe(frozen);
   });
 
   it('is not busy again after a failed fetch', () => {
@@ -98,11 +125,10 @@ describe('CurrentGame', () => {
     http.expectOne(url).flush({ ...running, mode: 'Survival', minutes: null, remainingMs: 0 });
     current.end(7);
     expect(http.expectOne('/api/games/7/end').request.body).toEqual({ save: false });
-    current.start(1, null);
+    current.start(1);
     expect(http.expectOne('/api/games').request.body).toEqual({
       playerId: 1,
       mode: 'survival',
-      minutes: null,
     });
   });
 

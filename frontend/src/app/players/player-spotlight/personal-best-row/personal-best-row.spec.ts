@@ -7,7 +7,11 @@ describe('PersonalBestRow', () => {
   async function render(best?: PersonalBest, played = false) {
     TestBed.configureTestingModule({ providers: [provideRouter([])] });
     const fixture = TestBed.createComponent(PersonalBestRow);
-    fixture.componentRef.setInput('mode', { name: 'Timed', description: '', image: 'timed.svg' });
+    fixture.componentRef.setInput('mode', {
+      name: 'Minute Rush',
+      description: '',
+      image: 'minute-rush.svg',
+    });
     fixture.componentRef.setInput('best', best);
     fixture.componentRef.setInput('played', played);
     fixture.componentRef.setInput('playerId', 4);
@@ -16,7 +20,13 @@ describe('PersonalBestRow', () => {
   }
 
   it('shows the result and a gradient badge for the top score', async () => {
-    const row = await render({ mode: 'Timed', best: 14, unit: 'hits', rank: 1, rankedPlayers: 8 });
+    const row = await render({
+      mode: 'Minute Rush',
+      best: 14,
+      unit: 'hits',
+      rank: 1,
+      rankedPlayers: 8,
+    });
     expect(row.textContent).toContain('14 hits');
     expect(row.querySelector('.rank')!.textContent).toBe('Top score');
     expect(row.querySelector('.rank.top')).not.toBeNull();
@@ -34,7 +44,13 @@ describe('PersonalBestRow', () => {
   });
 
   it('shows the rank among all ranked players', async () => {
-    const row = await render({ mode: 'Timed', best: 6, unit: 'hits', rank: 3, rankedPlayers: 8 });
+    const row = await render({
+      mode: 'Minute Rush',
+      best: 6,
+      unit: 'hits',
+      rank: 3,
+      rankedPlayers: 8,
+    });
     expect(row.querySelector('.rank')!.textContent).toBe('#3 of 8');
     expect(row.querySelector('.rank.top')).toBeNull();
   });
@@ -44,7 +60,7 @@ describe('PersonalBestRow', () => {
     expect(row.textContent).toContain('Not played yet');
     const link = row.querySelector('a')!;
     expect(link.textContent).toBe('Try it');
-    expect(link.getAttribute('href')).toBe('/play/timed?player=4');
+    expect(link.getAttribute('href')).toBe('/play/minute%20rush?player=4');
   });
 
   it('says no 1-minute game yet when only longer games were played', async () => {
