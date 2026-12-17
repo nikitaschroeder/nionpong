@@ -1,0 +1,68 @@
+:host {
+  display: block;
+}
+
+.big {
+  font-size: var(--track-text-size, 46px);
+  font-weight: 700;
+  letter-spacing: -0.035em;
+  line-height: 1.05;
+}
+
+.big em {
+  color: var(--amber);
+  font-style: normal;
+}
+
+.track {
+  position: relative;
+  height: 12px;
+  margin: 22px 0 10px;
+  border-radius: 99px;
+  background: #ffffff14;
+}
+
+.track > i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--amber), var(--coral));
+  box-shadow: 0 0 18px #ff7a3a99;
+  transition: width 0.4s var(--ease);
+}
+
+.flag {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  width: 26px;
+  height: 26px;
+  translate: 50% -50%;
+  border: 3px solid var(--cream);
+  border-radius: 50%;
+  background: var(--ink);
+}
+
+.ends {
+  display: flex;
+  justify-content: space-between;
+  color: var(--muted-on-ink);
+  font-size: 15px;
+  font-variant-numeric: tabular-nums;
+}
+
+.ends b {
+  color: var(--cream);
+  font-weight: 600;
+}
+
+@container (max-width: 600px) {
+  .big {
+    font-size: var(--track-text-size-phone, 24px);
+  }
+
+  .track {
+    height: 10px;
+    margin: 14px 0 8px;
+  }
+}

@@ -1,4 +1,5 @@
 import { Component, input } from '@angular/core';
+import { signedSeconds } from '../mode-rules';
 
 export interface TimeFlashEvent {
   id: number;
@@ -14,7 +15,5 @@ export interface TimeFlashEvent {
 export class TimeFlash {
   readonly latest = input<TimeFlashEvent | null>(null);
 
-  protected label(deltaSeconds: number): string {
-    return deltaSeconds < 0 ? `−${-deltaSeconds} s` : `+${deltaSeconds} s`;
-  }
+  protected readonly signedSeconds = signedSeconds;
 }

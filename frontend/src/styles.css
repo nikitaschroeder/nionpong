@@ -17,6 +17,7 @@
   --indigo: #4b61d1;
   --coral: #ff6b4a;
   --amber: #ffb21e;
+  --mint: #34d399;
   --cream: #fff4e4;
   --muted-on-ink: #aab3e8;
   --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
@@ -31,6 +32,71 @@
     calc(var(--main-pad-bottom) * -1);
   /* clip, never hidden: hidden would break a sticky child. */
   overflow-x: clip;
+}
+
+/* The grid of a game page, inside app-play-stage. A page only names its areas. */
+.stage-grid {
+  display: grid;
+  flex: 1;
+  align-items: center;
+  gap: 24px 40px;
+  min-width: 0;
+}
+
+/* The markup of a running game: its children are items of the grid. */
+.game {
+  display: contents;
+}
+
+/* Coral pill button. */
+.btn-hot {
+  border: 0;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #ff8a5c, var(--coral));
+  box-shadow:
+    inset 0 1px #ffffff80,
+    0 10px 30px #ff6b4a66;
+  color: #2b0800;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn-hot:disabled {
+  opacity: 0.45;
+  box-shadow: none;
+  cursor: default;
+}
+
+.btn-hot:focus-visible {
+  outline: 3px solid var(--amber);
+  outline-offset: 3px;
+}
+
+/* Big numbers on the dark stage: warm light from the top. */
+.hot-text {
+  background: linear-gradient(180deg, #fffaf0 15%, #ffd58a 58%, #ff7d4d 96%);
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 6px 0 #0b103880) drop-shadow(0 0 50px #ff8a4a50);
+}
+
+/* The cups of a game page. The page sets --cup. */
+.cups-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  grid-area: cups;
+}
+
+.cups-area .caption {
+  color: var(--cream);
+  font-size: 17px;
+}
+
+/* Cups are for a game, not for the lobby. They stay in the DOM so a game start keeps their glow. */
+.stage-grid.idle .cups-area {
+  display: none;
 }
 
 h1,

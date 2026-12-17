@@ -1,0 +1,87 @@
+:host {
+  --mode: var(--amber);
+}
+
+:host([data-mode='survival']) {
+  --mode: var(--coral);
+}
+
+:host([data-mode='last breath']) {
+  --mode: var(--mint);
+}
+
+/* full-bleed makes the host a block: a column, so the page's grid can fill it. */
+:host(.full-bleed) {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  container-type: inline-size;
+  overflow: clip;
+  padding: calc(var(--main-pad-top) + 8px) clamp(16px, 4vw, 56px) 40px;
+  color: var(--cream);
+  background:
+    radial-gradient(
+      55% 34% at 50% 100%,
+      color-mix(in srgb, var(--mode) 34%, transparent),
+      transparent 72%
+    ),
+    radial-gradient(60% 55% at 50% 60%, #3d53d066, transparent 72%), var(--stage-ink);
+}
+
+/* Film grain over the backdrop. */
+:host::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0.09;
+  mix-blend-mode: overlay;
+  background: var(--film-grain);
+}
+
+.beam {
+  position: absolute;
+  z-index: -1;
+  top: -12%;
+  width: 30%;
+  height: 115%;
+  filter: blur(26px);
+  clip-path: polygon(45% 0, 55% 0, 100% 100%, 0 100%);
+  transform-origin: 50% 0;
+}
+
+.beam.l {
+  left: 4%;
+  rotate: -24deg;
+  background: linear-gradient(#9fb0ff38, transparent 80%);
+}
+
+.beam.r {
+  right: 4%;
+  rotate: 24deg;
+  background: linear-gradient(color-mix(in srgb, var(--mode) 28%, transparent), transparent 80%);
+}
+
+.floor {
+  position: absolute;
+  z-index: -1;
+  left: -50%;
+  right: -50%;
+  bottom: -6%;
+  height: 50%;
+  opacity: 0.35;
+  transform: perspective(600px) rotateX(64deg);
+  transform-origin: bottom;
+  background:
+    linear-gradient(90deg, #8ea0ff33 1px, transparent 1px) 0 0 / 80px 80px,
+    linear-gradient(#8ea0ff33 1px, transparent 1px) 0 0 / 80px 80px;
+  mask: radial-gradient(50% 70% at 50% 100%, #000 30%, transparent 75%);
+}
+
+@container (max-width: 600px) {
+  .beam {
+    width: 50%;
+  }
+}

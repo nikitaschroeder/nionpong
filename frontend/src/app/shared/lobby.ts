@@ -14,14 +14,16 @@ export class Lobby {
   private readonly current = inject(CurrentGame);
   private readonly idle$ = this.current.answer$.pipe(filter(({ game }) => game === null));
 
-  readonly players = this.refetchedWhenIdle(inject(PlayerApi).list());
-  readonly leaderboard = this.refetchedWhenIdle(
+  readonly players = this.refetched(inject(PlayerApi).list(), this.idle$);
+  // Also fetched when the page opens during a game: the record is shown while it runs.
+  readonly leaderboard = this.refetched(
     inject(HttpClient).get<LeaderboardEntry[]>(`/api/leaderboard/${inject(GAME_MODE)}`),
+    this.current.answer$.pipe(filter(({ game }, i) => i === 0 || game === null)),
   );
 
   // A failed fetch is reported and the previous list stays.
-  private refetchedWhenIdle<T>(request: Observable<T[]>) {
+  private refetched<T>(request: Observable<T[]>, trigger$: Observable<unknown>) {
     const fetch$ = request.pipe(reportError((e) => this.current.fail(e)));
-    return toSignal(this.idle$.pipe(mergeMap(() => fetch$)), { initialValue: [] as T[] });
+    return toSignal(trigger$.pipe(mergeMap(() => fetch$)), { initialValue: [] as T[] });
   }
 }

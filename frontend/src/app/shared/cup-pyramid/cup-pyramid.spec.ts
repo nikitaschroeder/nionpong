@@ -50,6 +50,14 @@ describe('CupPyramid', () => {
     expect(await redCup(2)).toEqual(['2']);
   });
 
+  it('dims the cups on request', async () => {
+    const fixture = TestBed.createComponent(CupPyramid);
+    fixture.componentRef.setInput('cupHits', {});
+    fixture.componentRef.setInput('dim', true);
+    await fixture.whenStable();
+    expect((fixture.nativeElement as HTMLElement).classList).toContain('dim');
+  });
+
   it('shows the green cup and moves it', async () => {
     const { greenCup } = await setup();
     expect(await greenCup(null)).toEqual([]);

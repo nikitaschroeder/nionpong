@@ -1,0 +1,101 @@
+:host {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  --player-avatar-size: 44px;
+  --player-avatar-font: 700 16px/1 'Poppins', sans-serif;
+}
+
+.name {
+  overflow: hidden;
+  font-size: 20px;
+  font-weight: 600;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.live {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-left: 6px;
+  color: var(--muted-on-ink);
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--mode);
+  box-shadow: 0 0 10px var(--mode);
+}
+
+.hint {
+  margin-left: auto;
+  color: var(--muted-on-ink);
+  font-size: 13px;
+}
+
+button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  flex-shrink: 0;
+  padding: 11px 18px;
+  font:
+    600 14px/1 'Poppins',
+    sans-serif;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+button:not(.btn-hot) {
+  border: 1px solid #ffffff38;
+  border-radius: 99px;
+  background: #ffffff0d;
+  color: var(--cream);
+}
+
+button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+/* Time is up: saving the result is the next step. */
+button.btn-hot {
+  padding: 15px 26px;
+  font-size: 16px;
+}
+
+button mat-icon {
+  width: 18px;
+  height: 18px;
+}
+
+@container (max-width: 760px) {
+  .hint {
+    display: none;
+  }
+
+  button {
+    margin-left: auto;
+  }
+}
+
+@container (max-width: 600px) {
+  :host {
+    --player-avatar-size: 34px;
+  }
+
+  .name {
+    font-size: 17px;
+  }
+
+  .live {
+    display: none;
+  }
+}

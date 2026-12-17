@@ -1,0 +1,10 @@
+<app-player-avatar [name]="playerName()" />
+<span class="name">{{ playerName() }}</span>
+<span class="live"><span class="dot" aria-hidden="true"></span>{{ modeLabel() }} game running</span>
+<p class="hint">{{ hint() }}</p>
+<button type="button" [class.btn-hot]="showTimeUp()" [disabled]="busy()" (click)="ended.emit()">
+  @if (showTimeUp()) {
+    <mat-icon svgIcon="check" aria-hidden="true" />
+  }
+  {{ discardOnly() ? 'Discard game' : 'End game' }}
+</button>

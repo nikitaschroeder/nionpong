@@ -27,6 +27,18 @@ public class SurvivalGameRunnerTests
     }
 
     [Fact]
+    public async Task Elapsed_time_follows_the_clock()
+    {
+        using var host = new SurvivalTestHost([2, 4]);
+        await host.StartGame();
+        await SurvivalTestHost.Eventually(() => host.LightUp.Calls.Length == 1);
+        Assert.Equal(0, (await host.Current())!.ElapsedMs);
+
+        host.Time.Advance(TimeSpan.FromSeconds(3));
+        Assert.Equal(3_000, (await host.Current())!.ElapsedMs);
+    }
+
+    [Fact]
     public async Task Red_cup_moves_every_5_seconds_and_never_stays()
     {
         using var host = new SurvivalTestHost([2, 4, 3]);

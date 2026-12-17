@@ -10,6 +10,7 @@ import { CurrentGame } from './current-game';
 describe('CurrentGame', () => {
   const running = {
     id: 7,
+    playerId: 1,
     playerName: 'Bob',
     mode: 'Timed',
     minutes: 1,
@@ -17,6 +18,7 @@ describe('CurrentGame', () => {
     hits: 0,
     redCup: null,
     greenCup: null,
+    elapsedMs: 59_500,
   };
   const url = '/api/games/current';
 
@@ -63,6 +65,23 @@ describe('CurrentGame', () => {
     http.expectOne(url).flush({ ...running, remainingMs: 0 });
     vi.advanceTimersByTime(2000);
     http.expectNone(url);
+  });
+
+  it('counts the elapsed time up between answers and freezes it at time up', () => {
+    const { current, http } = setup();
+    http.expectOne(url).flush({ ...running, elapsedMs: 59_500 });
+    expect(current.seconds()).toBe(59);
+
+    vi.advanceTimersByTime(400);
+    expect(current.seconds()).toBe(59);
+    vi.advanceTimersByTime(200);
+    expect(current.seconds()).toBe(60);
+
+    vi.advanceTimersByTime(1000);
+    expect(current.timeUp()).toBe(true);
+    const frozen = current.elapsedMs();
+    vi.advanceTimersByTime(2000);
+    expect(current.elapsedMs()).toBe(frozen);
   });
 
   it('is not busy again after a failed fetch', () => {

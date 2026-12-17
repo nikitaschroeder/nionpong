@@ -30,6 +30,16 @@ describe('NewGameForm', () => {
     ).toBeNull();
   });
 
+  it('shows the chosen player in the picker', async () => {
+    const fixture = TestBed.createComponent(NewGameForm);
+    fixture.componentRef.setInput('players', [{ id: 1, name: 'Ann' }]);
+    fixture.componentRef.setInput('busy', false);
+    fixture.componentRef.setInput('playerId', 1);
+    await fixture.whenStable();
+    const picker = (fixture.nativeElement as HTMLElement).querySelector('.chosen')!;
+    expect(picker.textContent!.trim()).toContain('Ann');
+  });
+
   it.each([
     [null, 1],
     [1, null],

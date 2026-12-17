@@ -8,12 +8,15 @@ import { Timed } from './timed';
 
 const running = {
   id: 7,
+  playerId: 1,
   playerName: 'Bob',
   mode: 'Timed',
   minutes: 1,
   remainingMs: 59_500,
   hits: 0,
   redCup: null,
+  greenCup: null,
+  elapsedMs: 500,
 };
 
 let http: HttpTestingController;
@@ -63,7 +66,7 @@ describe('Timed', () => {
   async function endGameWith(remainingMs: number) {
     const { page } = setup({ ...running, remainingMs, hits: 4 });
     const text = page.textContent;
-    page.querySelector('button')!.click();
+    page.querySelector<HTMLButtonElement>('app-game-topbar button')!.click();
     return { text, body: http.expectOne('/api/games/7/end').request.body };
   }
 
@@ -110,7 +113,7 @@ describe('Timed', () => {
 
   it('keeps a command error after the refetch', async () => {
     const { page, settle } = setup(running);
-    page.querySelector('button')!.click();
+    page.querySelector<HTMLButtonElement>('app-game-topbar button')!.click();
     http
       .expectOne('/api/games/7/end')
       .flush({ error: 'Nope' }, { status: 409, statusText: 'Conflict' });
@@ -118,7 +121,18 @@ describe('Timed', () => {
     current().flush(running);
     await settle();
     expect(page.querySelector('.error')!.textContent).toBe('Nope');
-    expect(page.querySelector('button')!.disabled).toBe(false);
+    expect(page.querySelector<HTMLButtonElement>('app-game-topbar button')!.disabled).toBe(false);
+  });
+});
+
+describe('Timed record race', () => {
+  it('shows how many hits beat the record holder', () => {
+    const { page } = setup({ ...running, hits: 4 });
+    http.expectOne('/api/leaderboard/timed').flush([{ playerId: 2, playerName: 'Bob', score: 10 }]);
+    TestBed.tick();
+    const text = page.querySelector('app-record-track')!.textContent;
+    expect(text).toContain('7 more');
+    expect(text).toContain('Bob');
   });
 });
 
@@ -127,7 +141,7 @@ describe('Timed other game', () => {
     const { page } = setup({ ...running, mode: 'Survival', minutes: null, redCup: 3 });
     expect(page.querySelector('app-other-game')!.textContent).toContain('Survival (Bob)');
     expect(page.querySelector('app-new-game-form')).toBeNull();
-    expect(page.querySelector('app-game-card')).toBeNull();
+    expect(page.querySelector('app-score-ring')).toBeNull();
   });
 });
 
@@ -137,7 +151,7 @@ describe('Timed player', () => {
     const { page, settle } = setup(null);
     lobby();
     await settle();
-    return page.querySelector('.mat-mdc-select-value-text')?.textContent?.trim() ?? '';
+    return page.querySelector('.chosen')?.lastChild?.textContent?.trim() ?? '';
   }
 
   it('preselects the player of the ?player= link', async () => {
@@ -166,15 +180,15 @@ describe('Timed cups', () => {
 
   it('keeps the same pyramid below the page when a game starts', async () => {
     const { page, hit, settle } = setup(null);
-    const pyramid = page.lastElementChild!;
-    expect(pyramid.tagName).toBe('APP-CUP-PYRAMID');
+    const pyramid = page.querySelector('app-cup-pyramid')!;
+    expect(page.querySelector('app-score-ring')).toBeNull();
 
     // A hit refetches the current game.
     hit(1);
     current().flush(running);
     await settle();
-    expect(page.querySelector('app-game-card')).not.toBeNull();
-    expect(page.lastElementChild).toBe(pyramid);
+    expect(page.querySelector('app-score-ring')).not.toBeNull();
+    expect(page.querySelector('app-cup-pyramid')).toBe(pyramid);
   });
 
   it.each([

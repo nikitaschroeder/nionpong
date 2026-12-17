@@ -1,0 +1,29 @@
+<svg viewBox="0 0 100 100" aria-hidden="true">
+  <defs>
+    <linearGradient id="ring-gradient">
+      <stop offset="0" class="from" />
+      <stop offset="1" class="to" />
+    </linearGradient>
+  </defs>
+  <circle class="track" cx="50" cy="50" r="46" fill="none" stroke-width="3" />
+  <circle
+    cx="50"
+    cy="50"
+    r="46"
+    fill="none"
+    stroke="url(#ring-gradient)"
+    stroke-width="3"
+    stroke-linecap="round"
+    [attr.stroke-dasharray]="circumference"
+    [attr.stroke-dashoffset]="offset()"
+  />
+</svg>
+<div class="core">
+  <p class="score hot-text" aria-live="polite">{{ hits() }}</p>
+  <p class="unit">{{ hits() === 1 ? 'hit' : 'hits' }}</p>
+</div>
+@if (timeUp()) {
+  <p class="clock up">Time up!</p>
+} @else {
+  <p class="clock" role="timer">{{ clock() }}</p>
+}

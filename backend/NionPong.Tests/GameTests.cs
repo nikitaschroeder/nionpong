@@ -135,6 +135,17 @@ public class GameEndpointTests : IDisposable
     }
 
     [Fact]
+    public async Task Elapsed_time_counts_from_the_start_and_never_goes_below_zero()
+    {
+        var game = await Start(await AddPlayer("Bob"));
+        await Rewind(game.Id, TimeSpan.FromSeconds(10));
+        Assert.InRange((await Current())!.ElapsedMs, 10_000, 15_000);
+
+        await Rewind(game.Id, TimeSpan.FromSeconds(-30));
+        Assert.Equal(0, (await Current())!.ElapsedMs);
+    }
+
+    [Fact]
     public async Task Only_hits_inside_the_time_window_are_saved()
     {
         var game = await Start(await AddPlayer("Bob"));

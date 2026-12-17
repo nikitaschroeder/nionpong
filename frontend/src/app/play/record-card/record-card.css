@@ -1,0 +1,90 @@
+:host {
+  display: block;
+  padding: 30px 32px;
+  border: 1px solid #ffffff1f;
+  border-radius: 32px;
+  background:
+    radial-gradient(90% 70% at 50% 0%, #ff6b4a2e, transparent 70%),
+    linear-gradient(170deg, #1b2470, #10164a);
+  box-shadow:
+    inset 0 1px #ffffff26,
+    0 40px 80px -30px #000c;
+}
+
+.k {
+  color: var(--muted-on-ink);
+  font-size: 16px;
+}
+
+.holder {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  margin-top: 10px;
+  --player-avatar-size: 64px;
+  --player-avatar-font: 700 22px/1 'Poppins', sans-serif;
+}
+
+.v {
+  padding-bottom: 0.06em;
+  font-size: 92px;
+  font-variant-numeric: tabular-nums;
+  font-weight: 700;
+  letter-spacing: -0.055em;
+  line-height: 0.9;
+}
+
+.who {
+  font-size: 20px;
+  font-weight: 600;
+}
+
+.empty {
+  margin-top: 10px;
+  font-size: 20px;
+  line-height: 1.4;
+}
+
+ol {
+  margin-top: 24px;
+  list-style: none;
+}
+
+li {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-top: 1px solid #ffffff1a;
+  font-size: 17px;
+}
+
+li em {
+  width: 18px;
+  color: #8890c8;
+  font-style: normal;
+}
+
+li b {
+  margin-left: auto;
+  font-variant-numeric: tabular-nums;
+}
+
+@container (max-width: 600px) {
+  :host {
+    padding: 22px;
+    border-radius: 26px;
+  }
+
+  .v {
+    font-size: 56px;
+  }
+
+  .holder {
+    --player-avatar-size: 46px;
+  }
+
+  ol {
+    display: none;
+  }
+}

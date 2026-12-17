@@ -1,20 +1,32 @@
-<section class="app-card card">
-  <h2>New game</h2>
-  <form (ngSubmit)="started.emit()">
-    <mat-form-field appearance="outline" subscriptSizing="dynamic">
-      <mat-label>Player</mat-label>
-      <mat-select name="player" [(ngModel)]="playerId">
-        @for (p of players(); track p.id) {
-          <mat-option [value]="p.id">{{ p.name }}</mat-option>
-        }
-      </mat-select>
-    </mat-form-field>
-    @if (withMinutes()) {
-      <mat-form-field appearance="outline" subscriptSizing="dynamic">
-        <mat-label>Minutes (testing)</mat-label>
-        <input matInput name="minutes" type="number" min="1" step="1" [(ngModel)]="minutes" />
-      </mat-form-field>
+<form (ngSubmit)="started.emit()">
+  <mat-select
+    class="picker"
+    name="player"
+    aria-label="Player"
+    placeholder="Choose player"
+    [(ngModel)]="playerId"
+  >
+    <mat-select-trigger>
+      @if (chosen(); as p) {
+        <span class="chosen"><app-player-avatar [name]="p.name" />{{ p.name }}</span>
+      }
+    </mat-select-trigger>
+    @for (p of players(); track p.id) {
+      <mat-option [value]="p.id">{{ p.name }}</mat-option>
     }
-    <button matButton="filled" type="submit" [disabled]="busy() || !canStart()">Start game</button>
-  </form>
-</section>
+  </mat-select>
+  @if (withMinutes()) {
+    <label class="minutes">
+      <input
+        name="minutes"
+        type="number"
+        min="1"
+        step="1"
+        aria-label="Minutes (testing)"
+        [(ngModel)]="minutes"
+      />
+      min
+    </label>
+  }
+  <button type="submit" class="btn-hot" [disabled]="busy() || !canStart()">Start game</button>
+</form>

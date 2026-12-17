@@ -1,0 +1,7 @@
+<div class="intro">
+  <h1 class="hot-text">{{ rules().title }}</h1>
+  <p class="lead">{{ rules().explanation }}</p>
+  <ng-content select="[start]" />
+  <ng-content select="[rules]" />
+</div>
+<ng-content select="[record]" />
